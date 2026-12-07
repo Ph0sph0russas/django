@@ -4,11 +4,20 @@ import axios from 'axios';
 
 
 
-
+const users = ref([])
 const tournaments = ref([])
 const applications = ref([])
 const applicationToAdd = ref({})
 const applicationToEdit = ref({})
+
+const applicationEditImageUrl = ref()
+const applicationEditPictureRef = ref()
+
+const applicationImageUrlCheck = ref()
+
+const applicationAddPictureRef = ref()
+const applicationAddImageUrl = ref()
+
 
 async function fetchApplications() {
     const r = await axios.get("/api/applications/")
@@ -19,31 +28,80 @@ async function fetchTournaments() {
     const r = await axios.get("/api/tournaments/");
     tournaments.value = r.data
 }
-
+async function fetchUsers() {
+    const r = await axios.get("/api/users/")
+    console.log(r.data)
+    users.value = r.data
+}
 
 
 async function onApplicationAdd() {
-    await axios.post("/api/application/", {
-        ...applicationToAdd.value,
-    });
+    const formData = new FormData()
+    formData.append('picture', applicationAddPictureRef.value.files[0])
+
+
+    formData.set('name', applicationToAdd.value.name)
+    formData.set('tournament', applicationToAdd.value.tournament)
+    formData.set('approval', applicationToAdd.value.approval ? 'true' : 'false')
+    formData.set('team_name', applicationToAdd.value.team_name)
+    formData.set('user', applicationToAdd.value.user)
+
+
+    await axios.post("/api/applications/", formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
     await fetchApplications()
 }
+
+
 
 async function onRemoveClick(application) {
     await axios.delete(`/api/applications/${application.id}/`)
     await fetchApplications()
 }
+
+async function applicationsAddPictureChange() {
+    applicationAddImageUrl.value = URL.createObjectURL(applicationAddPictureRef.value.files[0])
+}
+
+async function applicationsEditPictureChange() {
+    applicationEditImageUrl.value = URL.createObjectURL(applicationEditPictureRef.value.files[0])
+}
+async function checkApplicationPictureClick(picture) {
+    applicationImageUrlCheck.value = picture ? picture : null;
+}
+
+
 async function onApplicationEditClick(application) {
     applicationToEdit.value = { ...application }
+    applicationEditImageUrl.value = application.preview ? application.preview : null;
 }
 
 async function onApplicationUpdate() {
-    await axios.put(`/api/applications/${applicationToEdit.value.id}/`, {
-        ...applicationToEdit.value,
-    });
+    const formData = new FormData()
+    if (applicationEditPictureRef.value && applicationEditPictureRef.value.files[0]) {
+        formData.append('picture', applicationEditPictureRef.value.files[0])
+    }
+
+    formData.set('name', applicationToEdit.value.name)
+    formData.set('tournament', applicationToEdit.value.tournament)
+    formData.set('approval', applicationToEdit.value.approval)
+    formData.set('team_name', applicationToEdit.value.team_name)
+    formData.set('user', applicationToEdit.value.user)
+
+
+    await axios.patch(`/api/applications/${applicationToEdit.value.id}/`, formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    })
     await fetchApplications()
 }
+
 onBeforeMount(async () => {
+    fetchUsers();
     fetchTournaments();
     fetchApplications();
 })
@@ -83,23 +141,26 @@ onBeforeMount(async () => {
                 </div>
 
                 <div class="col-auto">
-                    <div class="form-floating">
-                        <input type="checkbox" class="form-control" v-model="applicationToAdd.approval">
-                        <label for="floatingInput">Одобрение</label>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" v-model="applicationToAdd.approval">
+                        <label class="form-check-label" for="exampleCheck1">Одобрение</label>
                     </div>
                 </div>
-                
+                <!--SELECT-->
                 <div class="col-auto">
                     <div class="form-floating">
-                        <input type="number" min="1" class="form-control" v-model="gameToAdd.stage" required>
-                        <label for="floatingInput">Стадия</label>
+                        <select name="" id="" class="form-select" v-model="applicationToAdd.user" required>
+                            <option :value="t.id" v-for="t in users">{{ t.username }}</option>
+                        </select>
+                        <label for="floatingInput">Пользователь</label>
                     </div>
                 </div>
                 <div class="col-auto">
-                    <div class="form-floating">
-                        <input type="text" class="form-control" v-model="gameToAdd.status" required>
-                        <label for="floatingInput">Статус</label>
-                    </div>
+                    <input class="form-control" type="file" ref="applicationAddPictureRef" required
+                        @change="applicationsAddPictureChange">
+                </div>
+                <div class="col-auto">
+                    <img :src="applicationAddImageUrl" style="max-height: 60px;" alt="">
                 </div>
 
             </div>
@@ -109,10 +170,16 @@ onBeforeMount(async () => {
         </form>
     </div>
     <div>
-        <div v-for="item in games" class="game-item">
-            <b> Стадия{{ item.stage }} {{ item.status }} {{ item.place }} </b><b>{{ item.tournament_instance?.name }}</b>
-            <button class="btn btn-success" @click="onGameEditClick(item)" data-bs-toggle="modal"
-                data-bs-target="#editGameModal">
+        <div v-for="item in applications" class="application-item">
+            <b> Имя на турнире: {{item.name}}, Пользователь: {{ item.user_instance?.username }}, Команда: {{ item.team_name }} {{ item.place }}, Турнир: {{ item.tournament_instance?.name }}, {{
+                item.approval ? "Approved" : "Not approved" }} </b>
+            <div v-show="item.picture" @click="checkApplicationPictureClick(item.picture)" data-bs-toggle="modal"
+                data-bs-target="#checkApplicationPicture">
+                <img :src="item.picture" style="max-height:60px;">
+            </div>
+
+            <button class="btn btn-success" @click="onApplicationEditClick(item)" data-bs-toggle="modal"
+                data-bs-target="#editApplicationModal">
                 <i class="bi bi-pencil"></i>
             </button>
             <button class="btn btn-danger" @click="onRemoveClick(item)">
@@ -123,8 +190,24 @@ onBeforeMount(async () => {
 
 
 
+    <!-- Modal for picture -->
+    <div class="modal fade" id="checkApplicationPicture" tabindex="-1">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <div class="row">
+                        <img :src="applicationImageUrlCheck" style="max-height: 400px;" alt="">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal -->
-    <div class="modal fade" id="editGameModal" tabindex="-1">
+    <div class="modal fade" id="editApplicationModal" tabindex="-1">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -134,7 +217,23 @@ onBeforeMount(async () => {
                     <div class="row">
                         <div class="col-auto">
                             <div class="form-floating">
-                                <select name="" id="" class="form-select" v-model="gameToEdit.tournament" required>
+                                <input type="text" class="form-control" v-model="applicationToEdit.name" required>
+                                <label for="floatingInput">Имя</label>
+                            </div>
+                        </div>
+
+                        <div class="col-auto">
+                            <div class="form-floating">
+                                <input type="text" class="form-control" v-model="applicationToEdit.team_name" required>
+                                <label for="floatingInput">Название команды</label>
+                            </div>
+                        </div>
+
+                        <!--SELECT-->
+                        <div class="col-auto">
+                            <div class="form-floating">
+                                <select name="" id="" class="form-select" v-model="applicationToEdit.tournament"
+                                    required>
                                     <option :value="t.id" v-for="t in tournaments">{{ t.name }}</option>
                                 </select>
                                 <label for="floatingInput">Турнир</label>
@@ -142,31 +241,33 @@ onBeforeMount(async () => {
                         </div>
 
                         <div class="col-auto">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" v-model="gameToEdit.place" required>
-                                <label for="floatingInput">Место проведения</label>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" v-model="applicationToEdit.approval">
+                                <label class="form-check-label" for="exampleCheck1">Одобрение</label>
                             </div>
                         </div>
-
-
+                        <!--SELECT-->
                         <div class="col-auto">
                             <div class="form-floating">
-                                <input type="number" min="1" class="form-control" v-model="gameToEdit.stage" required>
-                                <label for="floatingInput">Стадия</label>
+                                <select name="" id="" class="form-select" v-model="applicationToEdit.user" required>
+                                    <option :value="t.id" v-for="t in users">{{ t.username }}</option>
+                                </select>
+                                <label for="floatingInput">Пользователь</label>
                             </div>
                         </div>
                         <div class="col-auto">
-                            <div class="form-floating">
-                                <input type="text" class="form-control" v-model="gameToEdit.status" required>
-                                <label for="floatingInput">Статус</label>
-                            </div>
+                            <input class="form-control" type="file" ref="applicationEditPictureRef" required
+                                @change="applicationsEditPictureChange">
+                        </div>
+                        <div class="col-auto">
+                            <img :src="applicationEditImageUrl" style="max-height: 60px;" alt="">
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
                     <button type="button" data-bs-dismiss="modal" class="btn btn-primary"
-                        @click="onGameUpdate">Сохранить</button>
+                        @click="onApplicationUpdate">Сохранить</button>
                 </div>
             </div>
 
@@ -178,7 +279,7 @@ onBeforeMount(async () => {
 
 </template>
 <style scoped>
-.game-item {
+.application-item {
     padding: 0.5rem;
     margin: 0.5rem 0;
     border: 1px solid silver;

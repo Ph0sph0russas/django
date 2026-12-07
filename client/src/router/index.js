@@ -4,6 +4,7 @@ import MainPage from '../views/MainPage.vue'
 import LoginPage from '../views/LogicPage.vue'
 import GamesView from '../views/GamesView.vue'
 import ParticipantsView from '../views/ParticipantsView.vue'
+import ApplicationView from '@/views/ApplicationView.vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   linkActiveClass: "active",
@@ -30,6 +31,11 @@ const router = createRouter({
       path: "/participants",
       name: "ParticipantsView",
       component: ParticipantsView
+    },
+    {
+      path: "/applications",
+      name: "ApplicationView",
+      component: ApplicationView
     }
   ],
 })

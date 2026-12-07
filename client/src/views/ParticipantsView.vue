@@ -6,7 +6,7 @@ import axios from 'axios';
 
 
 
-const profiles = ref([])
+const applications = ref([])
 const games = ref([])
 const participants=ref([])
 const participantToAdd = ref({})
@@ -21,11 +21,11 @@ async function fetchGames() {
     const r = await axios.get("/api/games/")
     games.value = r.data
 }
-async function fetchProfiles()
+async function fetchApplications()
 {
-    const r = await axios.get("/api/profile/")
+    const r = await axios.get("/api/applications/")
     console.log(r.data)
-    profiles.value=r.data
+    applications.value=r.data
 }
 
 
@@ -34,7 +34,7 @@ async function onParticipantAdd() {
     await axios.post("/api/participants/", {
         ...participantToAdd.value,
     });
-    await fetchGames()
+    await fetchParticipant()
 }
 
 async function onRemoveClick(participant) {
@@ -52,7 +52,7 @@ async function onParticipantUpdate() {
     await fetchParticipant()
 }
 onBeforeMount(async () => {
-    fetchProfiles();
+    fetchApplications();
     fetchGames();
     fetchParticipant();
 })
@@ -80,24 +80,17 @@ onBeforeMount(async () => {
                 <!--SELECT-->
                 <div class="col-auto">
                     <div class="form-floating">
-                        <select name="" id="" class="form-select" v-model="participantToAdd.user" required>
-                            <option :value="t.id" v-for="t in profiles">{{ t.username }}</option>
+                        <select name="" id="" class="form-select" v-model="participantToAdd.application" required>
+                            <option :value="t.id" v-for="t in applications">{{ t.user_instance?.username }}, {{ t.team_name }}, {{ t.tournament_instance?.name }}</option>
                         </select>
-                        <label for="floatingInput">Пользователь</label>
+                        <label for="floatingInput">Заявка</label>
                     </div>
                 </div>
-
+                
                 <div class="col-auto">
-                    <div class="form-floating">
-                        <input type="text" class="form-control" v-model="participantToAdd.team_name" required>
-                        <label for="floatingInput">Название команды</label>
-                    </div>
-                </div>
-
-                <div class="col-auto">
-                    <div class="form-floating">
-                        <input type="text" class="form-control" v-model="participantToAdd.win_or_lose" required>
-                        <label for="floatingInput">Победа/поражение</label>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" v-model="participantToAdd.win_or_lose">
+                        <label class="form-check-label" for="exampleCheck1">Победа/поражение</label>
                     </div>
                 </div>
             </div>
@@ -108,9 +101,13 @@ onBeforeMount(async () => {
     </div>
     <div>
         <div v-for="item in participants" class="participant-item">
-            <b> {{ item.game_instance?.tournament_instance?.name }}, Стадия: {{ item.game_instance?.stage }}, Пользователь: {{ item.user?.username }}, Команда: {{ item.team_name }}  </b><b>{{ item.win_or_lose ? "Win" : "Lose" }}</b>
+            <b> {{ item.game_instance?.tournament_instance?.name }}, 
+                Стадия: {{ item.game_instance?.stage }}, 
+                Пользователь: {{ item.application_instance?.name }}, 
+                Команда: {{ item.application_instance?.team_name }}  </b>
+                <b>{{ item.win_or_lose ? "Win" : "Lose" }}</b>
             <button class="btn btn-success" @click="onParticipantEditClick(item)" data-bs-toggle="modal"
-                data-bs-target="#editGameModal">
+                data-bs-target="#editParticipantModal">
                 <i class="bi bi-pencil"></i>
             </button>
             <button class="btn btn-danger" @click="onRemoveClick(item)">
@@ -122,7 +119,7 @@ onBeforeMount(async () => {
 
 
     <!-- Modal -->
-    <div class="modal fade" id="editGameModal" tabindex="-1">
+    <div class="modal fade" id="editParticipantModal" tabindex="-1">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -134,7 +131,7 @@ onBeforeMount(async () => {
                 <div class="col-auto">
                     <div class="form-floating">
                         <select name="" id="" class="form-select" v-model="participantToEdit.game" required>
-                            <option :value="t.id" v-for="t in games">{{ t.name }}</option>
+                            <option :value="t.id" v-for="t in games">{{ t.tournament_instance?.name }} Стадия:{{ t.stage }}</option>
                         </select>
                         <label for="floatingInput">Игра</label>
                     </div>
@@ -143,24 +140,17 @@ onBeforeMount(async () => {
                 <!--SELECT-->
                 <div class="col-auto">
                     <div class="form-floating">
-                        <select name="" id="" class="form-select" v-model="participantToEdit.user" required>
-                            <option :value="t.id" v-for="t in profiles">{{ t.name }}</option>
+                        <select name="" id="" class="form-select" v-model="participantToEdit.application" required>
+                            <option :value="t.id" v-for="t in applications">{{ t.user_instance?.username }}, {{ t.team_name }}, {{ t.tournament_instance?.name }}</option>
                         </select>
-                        <label for="floatingInput">Пользователь</label>
+                        <label for="floatingInput">Заявка</label>
                     </div>
                 </div>
-
+                
                 <div class="col-auto">
-                    <div class="form-floating">
-                        <input type="text" class="form-control" v-model="participantToEdit.team_name" required>
-                        <label for="floatingInput">Название команды</label>
-                    </div>
-                </div>
-
-                <div class="col-auto">
-                    <div class="form-floating">
-                        <input type="text" class="form-check-label" v-model="participantToEdit.win_or_lose" required>
-                        <label for="floatingInput">Победа/поражение</label>
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" v-model="participantToEdit.win_or_lose">
+                        <label class="form-check-label" for="exampleCheck1">Победа/поражение</label>
                     </div>
                 </div>
             </div>

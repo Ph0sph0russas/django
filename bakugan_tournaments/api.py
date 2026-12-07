@@ -1,7 +1,8 @@
 from rest_framework.viewsets import GenericViewSet
-from rest_framework import mixins, viewsets
+from rest_framework import mixins, viewsets, serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
+
 
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
@@ -9,7 +10,7 @@ from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
 
 from bakugan_tournaments.models import Tournament, Game, Participants_in_game, Application, Profile
-from bakugan_tournaments.serializers import TournamentSerializer, GameSerializer, ParticipantsSerializer, ApplicationSerializer, ProfileSerializer
+from bakugan_tournaments.serializers import TournamentSerializer, GameSerializer, ParticipantsSerializer, ApplicationSerializer, ProfileSerializer, UserSerializer
 
 class TournamentViewset(
     mixins.RetrieveModelMixin, 
@@ -54,6 +55,14 @@ class ApplicationViewset(
 ):
     queryset=Application.objects.all()
     serializer_class=ApplicationSerializer
+
+
+class UsersViewset(mixins.ListModelMixin,
+                GenericViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+
+
 class ProfileViewset(mixins.RetrieveModelMixin,
     mixins.DestroyModelMixin,
     mixins.CreateModelMixin,
@@ -80,6 +89,9 @@ class ProfileViewset(mixins.RetrieveModelMixin,
 
         
         return Response(data=data)
+
+    
+    
     @action(detail=False, url_path="logout", methods=['POST'])
     def logout(self, request, *args, **kwargs):
         django_logout(self.request)

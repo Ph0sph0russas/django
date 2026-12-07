@@ -1,7 +1,11 @@
 from rest_framework import serializers
 
 from bakugan_tournaments.models import Tournament, Game, Participants_in_game, Application, Profile
-
+from django.contrib.auth.models import User
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'username']
 class ProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model=Profile
@@ -20,9 +24,10 @@ class GameSerializer(serializers.ModelSerializer):
 
 class ApplicationSerializer(serializers.ModelSerializer):
     tournament_instance=TournamentSerializer(read_only=True, source='tournament')
+    user_instance=UserSerializer(read_only=True, source='user')
     class Meta:
         model = Application
-        fields=['id', 'name', 'team_name', 'tournament', 'tournament_instance', 'approval', 'user', 'picture']
+        fields=['id', 'name', 'team_name', 'tournament', 'tournament_instance', 'approval', 'user', 'user_instance', 'picture']
 
 class ParticipantsSerializer(serializers.ModelSerializer):
     application_instance=ApplicationSerializer(read_only=True, source='application')

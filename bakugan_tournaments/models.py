@@ -56,7 +56,7 @@ class Application(models.Model):
     picture = models.ImageField("Изображение", null=True, upload_to="applications")
 
     def __str__(self) -> str:
-        return self.name + " " + str(self.tournament)
+        return self.name + " " + str(self.team_name)
 
 class Participants_in_game(models.Model):
     application = models.ForeignKey("application", on_delete=models.CASCADE, null=True)
@@ -64,5 +64,5 @@ class Participants_in_game(models.Model):
     win_or_lose=models.BooleanField("Победа/поражение")
     
     def __str__(self) -> str:
-        return str(self.user) + " " + str(self.game)
+        return str(self.application) + " " + str(self.game)
 
