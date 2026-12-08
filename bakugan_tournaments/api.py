@@ -9,8 +9,8 @@ from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
 
-from bakugan_tournaments.models import Tournament, Game, Participants_in_game, Application, Profile
-from bakugan_tournaments.serializers import TournamentSerializer, GameSerializer, ParticipantsSerializer, ApplicationSerializer, ProfileSerializer, UserSerializer
+from bakugan_tournaments.models import Tournament, Game, Participants_in_game, Application, Profile, Tournament_picture
+from bakugan_tournaments.serializers import TournamentSerializer, GameSerializer, ParticipantsSerializer, ApplicationSerializer, ProfileSerializer, UserSerializer, TournamentPictureSerializer
 
 class TournamentViewset(
     mixins.RetrieveModelMixin, 
@@ -22,6 +22,23 @@ class TournamentViewset(
 ):
     queryset= Tournament.objects.all()
     serializer_class=TournamentSerializer
+    
+class TournamentPictureViewset(
+    mixins.RetrieveModelMixin, 
+    mixins.DestroyModelMixin, 
+    mixins.CreateModelMixin, 
+    mixins.UpdateModelMixin,
+    mixins.ListModelMixin, 
+    GenericViewSet
+):
+    serializer_class=TournamentPictureSerializer
+    def get_queryset(self):
+        queryset=Tournament_picture.objects.all()
+        tournament_id=self.request.query_params.get('tournament')
+        if tournament_id is not None:
+            queryset = queryset.filter(tournament_id=tournament_id)
+        return queryset
+    
 
 class GameViewset(
     mixins.RetrieveModelMixin, 

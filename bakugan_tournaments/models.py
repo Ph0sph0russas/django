@@ -33,8 +33,10 @@ class Tournament(models.Model):
     
     def __str__(self) -> str:
         return self.name
-
-
+class Tournament_picture(models.Model):
+    picture=models.ImageField("Фотография", null=True, upload_to="tournaments")
+    tournament=models.ForeignKey("tournament", on_delete=models.CASCADE, null=True)
+    
 class Game(models.Model):
     tournament=models.ForeignKey("tournament", on_delete=models.CASCADE, null=True)
     place = models.TextField("Место проведения")

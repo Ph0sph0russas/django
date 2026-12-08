@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from bakugan_tournaments.models import Tournament, Game, Participants_in_game, Application, Profile
+from bakugan_tournaments.models import Tournament, Game, Participants_in_game, Application, Profile, Tournament_picture
 from django.contrib.auth.models import User
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -14,7 +14,10 @@ class TournamentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Tournament
         fields=['id', 'name', 'start_date', 'end_date', 'stages_count', 'prize', 'g_power_limit', 'rules', 'preview']
-
+class TournamentPictureSerializer(serializers.ModelSerializer):
+    class Meta:
+        model=Tournament_picture
+        fields="__all__"
 class GameSerializer(serializers.ModelSerializer):
     tournament_instance = TournamentSerializer(read_only=True, source='tournament')
 

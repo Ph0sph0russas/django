@@ -25,7 +25,7 @@ from students import views
 from rest_framework.routers import DefaultRouter
 
 from students.api import StudentsViewset
-from bakugan_tournaments.api import TournamentViewset, GameViewset, ParticipantsViewset, ApplicationViewset, ProfileViewset, UsersViewset
+from bakugan_tournaments.api import TournamentViewset, GameViewset, ParticipantsViewset, ApplicationViewset, ProfileViewset, UsersViewset, TournamentPictureViewset
 
 router = DefaultRouter()
 router.register("students", StudentsViewset, basename="students")
@@ -35,6 +35,7 @@ router.register("participants", ParticipantsViewset, basename="participants_in_g
 router.register("applications", ApplicationViewset, basename="applications")
 router.register("profile", ProfileViewset, basename="profile")
 router.register('users', UsersViewset, basename='users')
+router.register('tournament_pictures', TournamentPictureViewset, basename='tournament_pictures')
 
 urlpatterns = [
     path('', views.ShowStudentsView.as_view()),

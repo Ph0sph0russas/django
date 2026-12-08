@@ -1,21 +1,28 @@
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
-//import _ from 'lodash'
 
 
 const tournaments = ref([])
-// const groupsById=computed ((=> {return _keyBy(groups.value, x => x.id)}))
-//groupsById[item.group]?# ? - не выводит, если нет #.name
-const tournamentToAdd = ref({})
+
+
 
 const tournamentToEdit = ref({})
 const tournamentEditImageUrl = ref()
-const tournamentEditPictureRef=ref()
+const tournamentEditImageUrlArray = ref([])
+const tournamentEditPictureRef = ref()
+const tournamentEditPicturesArrayRef = ref([])
 
-const tournamentImageUrlCheck=ref()
 
+const tournamentImageUrlCheck = ref()
+const tournamentImagesUrlsCheck = ref([])
+
+
+const tournamentToAdd = ref({})
 const tournamentAddPictureRef = ref()
+const tournamentAddPicturesArrayRef = ref([])
+
+const tournamentAddImageUrlArray = ref([])
 const tournamentAddImageUrl = ref()
 
 
@@ -25,28 +32,38 @@ async function fetchTournaments() {
     tournaments.value = r.data
 }
 
-async function checkTournamentPictureClick(picture)
-{
-    tournamentImageUrlCheck.value=picture ? picture : null;
+async function checkTournamentPictureClick(picture, tournament) {
+    tournamentImageUrlCheck.value = picture ? picture : null;
+    try {
+        const r = await axios.get(`/api/tournament_pictures/`, {
+            params: {
+                tournament: tournament.id
+            }
+        })
+        tournamentImagesUrlsCheck.value = r.data
+    } catch (error) {
+        console.log(error.response)
+    }
+
 }
 
 
 async function tournamentsAddPictureChange() {
     tournamentAddImageUrl.value = URL.createObjectURL(tournamentAddPictureRef.value.files[0])
+    tournamentAddPicturesArrayRef.value.push(tournamentAddPictureRef.value.files[0])
+    tournamentAddImageUrlArray.value.push(tournamentAddImageUrl.value)
 }
 
-async function tournamentsEditPictureChange()
-{
-    tournamentEditImageUrl.value=URL.createObjectURL(tournamentEditPictureRef.value.files[0])
+async function tournamentsEditPictureChange() {
+    tournamentEditImageUrl.value = URL.createObjectURL(tournamentEditPictureRef.value.files[0])
+    tournamentEditPicturesArrayRef.value.push(tournamentEditPictureRef.value.files[0])
+    tournamentEditImageUrlArray.value.push(tournamentEditImageUrl.value)
 }
 
 
 async function onTournamentAdd() {
     const formData = new FormData();
     formData.append('preview', tournamentAddPictureRef.value.files[0])
-    
-    
-
     formData.set('name', tournamentToAdd.value.name)
     formData.set('start_date', tournamentToAdd.value.start_date)
     formData.set('end_date', tournamentToAdd.value.end_date)
@@ -56,11 +73,26 @@ async function onTournamentAdd() {
     formData.set('rules', tournamentToAdd.value.rules)
 
 
-    await axios.post("/api/tournaments/", formData, {
+    const newTournament = await axios.post("/api/tournaments/", formData, {
         headers: {
             'Content-Type': 'multipart/form-data'
         }
     });
+
+    for (const fileImage of tournamentAddPicturesArrayRef.value) {
+        const formDataImage = new FormData()
+        formDataImage.append('tournament', newTournament.data.id)
+        formDataImage.append('picture', fileImage)
+        await axios.post("/api/tournament_pictures/", formDataImage, {
+            headers: {
+                'Content-Type': 'multipart/form-data'
+            }
+        })
+    }
+    tournamentAddImageUrl.value = null;
+    tournamentAddPicturesArrayRef.value = []
+    tournamentAddPictureRef.value.value = null;
+    tournamentAddImageUrlArray.value = []
     await fetchTournaments()
 }
 
@@ -71,9 +103,15 @@ async function onRemoveClick(tournament) {
 async function onTournamentEditClick(tournament) {
     tournamentToEdit.value = { ...tournament }
 
-    tournamentEditImageUrl.value=tournament.preview ? tournament.preview : null
+    tournamentEditImageUrl.value = tournament.preview ? tournament.preview : null
 }
+function onTournamentEditDismiss() {
+    tournamentEditImageUrl.value = null;
+    tournamentEditImageUrlArray.value = []
+    tournamentEditPicturesArrayRef.value = []
+    tournamentEditPictureRef.value.value = null
 
+}
 async function onTournamentUpdate() {
 
 
@@ -95,6 +133,31 @@ async function onTournamentUpdate() {
             'Content-Type': 'multipart/form-data'
         }
     });
+
+    if (tournamentEditPicturesArrayRef.value.length > 0) {
+        const responseOldPic = await axios.get(`/api/tournament_pictures/`)
+
+        const oldPics = responseOldPic.data.filter(pic => pic.tournament === tournamentToEdit.value.id)
+        for (const fileImage of oldPics) {
+            await axios.delete(`/api/tournament_pictures/${fileImage.id}/`)
+        }
+        for (const newImage of tournamentEditPicturesArrayRef.value) {
+            const formDataImage = new FormData()
+            formDataImage.append('tournament', tournamentToEdit.value.id)
+            formDataImage.append('picture', newImage)
+            await axios.post("/api/tournament_pictures/", formDataImage, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            })
+        }
+    }
+
+    tournamentEditImageUrl.value = null;
+    tournamentEditImageUrlArray.value = []
+    tournamentEditPicturesArrayRef.value = []
+    tournamentEditPictureRef.value.value = null
+
     await fetchTournaments()
 }
 onBeforeMount(async () => {
@@ -157,7 +220,8 @@ onBeforeMount(async () => {
                         @change="tournamentsAddPictureChange">
                 </div>
                 <div class="col-auto">
-                    <img :src="tournamentAddImageUrl" style="max-height: 60px;" alt="">
+                    <div v-for="pic in tournamentAddImageUrlArray"><img :src="pic" style="max-height: 60px;" alt="">
+                    </div>
                 </div>
             </div>
             <div class="col-auto" style="margin-top: 10px;">
@@ -169,8 +233,8 @@ onBeforeMount(async () => {
         <div v-for="item in tournaments" class="tournament-item">
             <b>{{ item.name }}</b>
 
-            <div v-show="item.preview" @click="checkTournamentPictureClick(item.preview)" data-bs-toggle="modal" 
-            data-bs-target="#checkTournamentPicture"> 
+            <div v-show="item.preview" @click="checkTournamentPictureClick(item.preview, item)" data-bs-toggle="modal"
+                data-bs-target="#checkTournamentPicture">
                 <img :src="item.preview" style="max-height:60px;">
             </div>
 
@@ -185,13 +249,31 @@ onBeforeMount(async () => {
     </div>
 
 
-<!-- Modal for picture -->
+    <!-- Modal for picture -->
     <div class="modal fade" id="checkTournamentPicture" tabindex="-1">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-body">
-                    <div class="row">
-                        <img :src="tournamentImageUrlCheck" style="max-height: 400px;" alt="">
+                    <div v-if="tournamentImagesUrlsCheck.length > 0" id="carouselExampleControls" class="carousel slide"
+                        data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            <div v-for="item in tournamentImagesUrlsCheck" class="carousel-item"
+                                :class="{ active: item.picture === tournamentImagesUrlsCheck[0].picture }">
+                                <img :src="item.picture" class="d-block w-100"
+                                    style="max-height:400px; height: 400px; object-fit: contain; background-color: #000;"
+                                    alt="">
+                            </div>
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls"
+                            data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Previous</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls"
+                            data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Next</span>
+                        </button>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -257,21 +339,23 @@ onBeforeMount(async () => {
                             </div>
                         </div>
                         <div class="col-auto">
-                            <input class="form-control" type="file" ref="tournamentEditPictureRef" 
+                            <input class="form-control" type="file" ref="tournamentEditPictureRef"
                                 @change="tournamentsEditPictureChange">
                         </div>
                         <div class="col-auto">
-                            <img :src="tournamentEditImageUrl" style="max-height: 60px;" alt="">
+                            <div v-for="pic in tournamentEditImageUrlArray"><img :src="pic" style="max-height: 60px;"
+                                    alt=""></div>
                         </div>
+
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                        @click="onTournamentEditDismiss">Закрыть</button>
                     <button type="button" data-bs-dismiss="modal" class="btn btn-primary"
                         @click="onTournamentUpdate">Сохранить</button>
                 </div>
             </div>
-
         </div>
     </div>
 
