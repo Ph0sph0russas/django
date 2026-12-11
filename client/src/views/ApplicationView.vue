@@ -1,7 +1,15 @@
 <script setup>
 import { ref, onBeforeMount } from 'vue';
 import axios from 'axios';
+import { storeToRefs } from 'pinia';
+import useProfileStore from '@/stores/profileStore';
 
+const profileStore = useProfileStore()
+const {
+    userName,
+    userRole,
+    userId,
+} = storeToRefs(profileStore)
 
 
 const users = ref([])
@@ -44,7 +52,15 @@ async function onApplicationAdd() {
     formData.set('tournament', applicationToAdd.value.tournament)
     formData.set('approval', applicationToAdd.value.approval ? 'true' : 'false')
     formData.set('team_name', applicationToAdd.value.team_name)
-    formData.set('user', applicationToAdd.value.user)
+    if (userRole==2)
+    {
+         formData.set('user', userId)
+    }
+    else if (userRole==1)
+    {
+        formData.set('user', applicationToAdd.value.user)
+    }
+   
 
 
     await axios.post("/api/applications/", formData, {
@@ -89,7 +105,7 @@ async function onApplicationUpdate() {
     formData.set('tournament', applicationToEdit.value.tournament)
     formData.set('approval', applicationToEdit.value.approval)
     formData.set('team_name', applicationToEdit.value.team_name)
-    formData.set('user', applicationToEdit.value.user)
+
 
 
     await axios.patch(`/api/applications/${applicationToEdit.value.id}/`, formData, {
@@ -139,8 +155,8 @@ onBeforeMount(async () => {
                         <label for="floatingInput">Турнир</label>
                     </div>
                 </div>
-
-                <div class="col-auto">
+                
+                <div v-if="userRole==1" class="col-auto">
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" v-model="applicationToAdd.approval">
                         <label class="form-check-label" for="exampleCheck1">Одобрение</label>
@@ -148,7 +164,8 @@ onBeforeMount(async () => {
                 </div>
                 <!--SELECT-->
                 <div class="col-auto">
-                    <div class="form-floating">
+                    
+                    <div v-if="userRole==1" class="form-floating">
                         <select name="" id="" class="form-select" v-model="applicationToAdd.user" required>
                             <option :value="t.id" v-for="t in users">{{ t.username }}</option>
                         </select>
@@ -171,8 +188,9 @@ onBeforeMount(async () => {
     </div>
     <div>
         <div v-for="item in applications" class="application-item">
-            <b> Имя на турнире: {{item.name}}, Пользователь: {{ item.user_instance?.username }}, Команда: {{ item.team_name }} {{ item.place }}, Турнир: {{ item.tournament_instance?.name }}, {{
-                item.approval ? "Approved" : "Not approved" }} </b>
+            <b> Имя на турнире: {{ item.name }}, Пользователь: {{ item.user_instance?.username }}, Команда: {{
+                item.team_name }} {{ item.place }}, Турнир: {{ item.tournament_instance?.name }}, {{
+                    item.approval ? "Approved" : "Not approved" }} </b>
             <div v-show="item.picture" @click="checkApplicationPictureClick(item.picture)" data-bs-toggle="modal"
                 data-bs-target="#checkApplicationPicture">
                 <img :src="item.picture" style="max-height:60px;">
@@ -240,14 +258,14 @@ onBeforeMount(async () => {
                             </div>
                         </div>
 
-                        <div class="col-auto">
+                        <div v-if="userRole==1" class="col-auto">
                             <div class="form-check">
                                 <input type="checkbox" class="form-check-input" v-model="applicationToEdit.approval">
                                 <label class="form-check-label" for="exampleCheck1">Одобрение</label>
                             </div>
                         </div>
                         <!--SELECT-->
-                        <div class="col-auto">
+                        <div v-if="userRole==1" class="col-auto">
                             <div class="form-floating">
                                 <select name="" id="" class="form-select" v-model="applicationToEdit.user" required>
                                     <option :value="t.id" v-for="t in users">{{ t.username }}</option>

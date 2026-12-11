@@ -7,7 +7,7 @@ import { storeToRefs } from 'pinia';
 const profileStore = useProfileStore()
 const {
     isAuth,
-    userName
+    userName,
 } = storeToRefs(profileStore)
 
 async function onLogoutButtonClick(){

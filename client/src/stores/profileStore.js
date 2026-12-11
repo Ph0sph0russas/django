@@ -8,14 +8,17 @@ const useProfileStore=defineStore('profileStore', () =>{
     
     const isAuth = ref(false)
     const userName = ref(null)
-    
-    
+    const userRole = ref(null)
+    const userId=ref(null)
+
     async function fetchMe()
     {
         const r = await axios.get("/api/profile/me/")
         axios.defaults.headers.common['X-CSRFToken'] = Cookies.get("csrftoken");
         isAuth.value=r.data.is_authenticated;
         userName.value=r.data.is_authenticated ? r.data.username : null
+        userRole.value=r.data.is_authenticated ? r.data.role : null
+        userId.value = r.data.is_authenticated ? r.data.id : null
     }
 
     async function login(username, password){
@@ -39,6 +42,8 @@ const useProfileStore=defineStore('profileStore', () =>{
     return {
         isAuth,
         userName,
+        userRole,
+        userId,
         fetchMe,
         login,
         logout

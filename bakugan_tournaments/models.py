@@ -56,7 +56,6 @@ class Application(models.Model):
     team_name=models.TextField("Название команды", null=True)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True)
     picture = models.ImageField("Изображение", null=True, upload_to="applications")
-
     def __str__(self) -> str:
         return self.name + " " + str(self.team_name)
 

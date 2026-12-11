@@ -2,3 +2,4 @@ django==6.1
 djangorestframework==3.18.0
 pytest-django==4.8.0
 Pillow==12.3.0
+faker==40.69.0

@@ -28,6 +28,16 @@ class GameSerializer(serializers.ModelSerializer):
 class ApplicationSerializer(serializers.ModelSerializer):
     tournament_instance=TournamentSerializer(read_only=True, source='tournament')
     user_instance=UserSerializer(read_only=True, source='user')
+    def create(self, validated_data): 
+            # когда в api создается сериалайзер, 
+            # то заполняется специальное поле сериалайзера которое называется context
+            # в него добавляется инфомрация по запросе, и доступна эта инфа
+            # через self.context['request'], в частности там есть информация о пользовате
+            if 'request' in self.context:
+                # заполняем validated_data который используется для создания сущности в БД
+                # данными из запроса
+                validated_data['user'] = self.context['request'].user
+            return super().create(validated_data)
     class Meta:
         model = Application
         fields=['id', 'name', 'team_name', 'tournament', 'tournament_instance', 'approval', 'user', 'user_instance', 'picture']

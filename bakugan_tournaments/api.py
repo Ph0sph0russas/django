@@ -72,6 +72,10 @@ class ApplicationViewset(
 ):
     queryset=Application.objects.all()
     serializer_class=ApplicationSerializer
+    def get_queryset(self):
+        qs = super().get_queryset()
+        qs = qs.filter(user=self.request.user)
+        return qs
 
 
 class UsersViewset(mixins.ListModelMixin,
