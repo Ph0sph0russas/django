@@ -74,7 +74,10 @@ class ApplicationViewset(
     serializer_class=ApplicationSerializer
     def get_queryset(self):
         qs = super().get_queryset()
-        qs = qs.filter(user=self.request.user)
+        if not self.request.user.is_authenticated:
+            return qs.none()
+        if self.request.user.profile.role !=1:
+            qs = qs.filter(user=self.request.user)
         return qs
 
 

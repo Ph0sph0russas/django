@@ -6,7 +6,6 @@ import useProfileStore from '@/stores/profileStore';
 
 const profileStore = useProfileStore()
 const {
-    userName,
     userRole,
     userId,
 } = storeToRefs(profileStore)
@@ -52,11 +51,11 @@ async function onApplicationAdd() {
     formData.set('tournament', applicationToAdd.value.tournament)
     formData.set('approval', applicationToAdd.value.approval ? 'true' : 'false')
     formData.set('team_name', applicationToAdd.value.team_name)
-    if (userRole==2)
+    if (userRole.value==2)
     {
-         formData.set('user', userId)
+        formData.set('user', userId.value)
     }
-    else if (userRole==1)
+    else if (userRole.value==1)
     {
         formData.set('user', applicationToAdd.value.user)
     }
@@ -105,7 +104,14 @@ async function onApplicationUpdate() {
     formData.set('tournament', applicationToEdit.value.tournament)
     formData.set('approval', applicationToEdit.value.approval)
     formData.set('team_name', applicationToEdit.value.team_name)
-
+    if (userRole.value==2)
+    {
+        formData.set('user', userId.value)
+    }
+    else if (userRole.value==1)
+    {
+        formData.set('user', applicationToEdit.value.user)
+    }
 
 
     await axios.patch(`/api/applications/${applicationToEdit.value.id}/`, formData, {
