@@ -167,7 +167,7 @@ onBeforeMount(async () => {
 </script>
 
 <template>
-
+  <a href="/api/tournaments/generate-excel/">Скачать excel</a>
     <div class="p-2">
         <form @submit.prevent.stop="onTournamentAdd">
             <div class="row">

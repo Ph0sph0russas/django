@@ -3,7 +3,9 @@ from rest_framework import mixins, viewsets, serializers
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
+from openpyxl import Workbook
 
+from django.http import HttpResponse, FileResponse
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
@@ -22,6 +24,31 @@ class TournamentViewset(
 ):
     queryset= Tournament.objects.all()
     serializer_class=TournamentSerializer
+    @action(methods=['GET'], detail=False, url_path='generate-excel')
+    def generate_excel(self, request, *args, **kwargs):
+        wb = Workbook()
+        ws = wb.active
+        tournaments = self.get_queryset()
+
+        for t in tournaments:
+            ws.append([
+                f"{t.name}",
+                f"{t.start_date}-{t.end_date}",
+                f"Количество стадий:{t.stages_count}",
+                f"Ограничение силы: {t.g_power_limit}",
+                f"Правила: {t.rules}",
+            ])
+        import io
+        buffer = io.BytesIO()
+        wb.save(buffer)
+        buffer.seek(0)
+
+        response = FileResponse(
+            buffer,
+            as_attachment=True,
+            filename=f"Выгрузка.xlsx"
+        )
+        return response    
     
 class TournamentPictureViewset(
     mixins.RetrieveModelMixin, 
