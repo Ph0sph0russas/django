@@ -5,7 +5,7 @@ from rest_framework.response import Response
 
 from openpyxl import Workbook
 
-from django.http import HttpResponse, FileResponse
+from django.http import FileResponse
 from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login

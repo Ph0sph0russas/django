@@ -31,6 +31,10 @@ async function fetchApplications()
 
 
 async function onParticipantAdd() {
+    if(participantToAdd.value.win_or_lose==null)
+    {
+        participantToAdd.value.win_or_lose=false
+    }
     await axios.post("/api/participants/", {
         ...participantToAdd.value,
     });
@@ -103,7 +107,8 @@ onBeforeMount(async () => {
         <div v-for="item in participants" class="participant-item">
             <b> {{ item.game_instance?.tournament_instance?.name }}, 
                 Стадия: {{ item.game_instance?.stage }}, 
-                Пользователь: {{ item.application_instance?.name }}, 
+                Никнейм: {{ item.application_instance?.name }},
+                Пользователь: {{ item.application_instance?.user_instance?.username }}, 
                 Команда: {{ item.application_instance?.team_name }}  </b>
                 <b>{{ item.win_or_lose ? "Win" : "Lose" }}</b>
             <button class="btn btn-success" @click="onParticipantEditClick(item)" data-bs-toggle="modal"

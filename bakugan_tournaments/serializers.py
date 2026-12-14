@@ -32,6 +32,8 @@ class ApplicationSerializer(serializers.ModelSerializer):
             if 'request' in self.context:
                 if self.context['request'].user.profile.role!=1:
                     validated_data['user'] = self.context['request'].user
+                if Application.objects.filter(user=validated_data.get('user'), tournament=validated_data.get('tournament')).exists():
+                    return
             return super().create(validated_data)
     class Meta:
         model = Application
@@ -40,6 +42,12 @@ class ApplicationSerializer(serializers.ModelSerializer):
 class ParticipantsSerializer(serializers.ModelSerializer):
     application_instance=ApplicationSerializer(read_only=True, source='application')
     game_instance = GameSerializer(read_only=True, source='game')
+    def create(self, validated_data):
+        if 'request' in self.context:
+            if Participants_in_game.objects.filter(application=validated_data.get('application'), \
+                                                   game=validated_data.get('game')).exists():
+                return
+        return super().create(validated_data)
     class Meta:
         model = Participants_in_game
         fields=['id', 'game', 'game_instance', 'application', 'application_instance', 'win_or_lose']

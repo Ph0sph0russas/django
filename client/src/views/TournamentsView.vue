@@ -1,9 +1,19 @@
 <script setup>
-import { ref, onBeforeMount } from 'vue';
+import { ref, onBeforeMount, computed } from 'vue';
 import axios from 'axios';
 
 
 const tournaments = ref([])
+const page = ref(0)
+const pageItemsCount = ref(5)
+const tournamentsFiltered = computed(() => {
+    return tournaments.value.slice(page.value * pageItemsCount.value,
+        (page.value + 1) * pageItemsCount.value
+    );
+})
+const pagesCount = computed(() => {
+    return Math.ceil(tournaments.value.length / pageItemsCount.value)
+})
 
 
 
@@ -167,7 +177,7 @@ onBeforeMount(async () => {
 </script>
 
 <template>
-  <a href="/api/tournaments/generate-excel/">Скачать excel</a>
+    <a href="/api/tournaments/generate-excel/">Скачать excel</a>
     <div class="p-2">
         <form @submit.prevent.stop="onTournamentAdd">
             <div class="row">
@@ -230,7 +240,7 @@ onBeforeMount(async () => {
         </form>
     </div>
     <div>
-        <div v-for="item in tournaments" class="tournament-item">
+        <div v-for="item in tournamentsFiltered" class="tournament-item">
             <b>{{ item.name }}</b>
 
             <div v-show="item.preview" @click="checkTournamentPictureClick(item.preview, item)" data-bs-toggle="modal"
@@ -360,7 +370,24 @@ onBeforeMount(async () => {
     </div>
 
 
+    <nav aria-label="Page navigation example">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" :class="{disabled: page<=0}">
+                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page-=1" >Previous</a>
+            </li>
+            <li @click="page=page-1" class="page-item" v-if="page-1>=0"><a class="page-link" href="#">{{ page }}</a></li>
+            <li class="page-item active"><span class="page-link">{{ page+1 }}</span></li>
+            <li @click="page=page+1" class="page-item" v-if="page+1<pagesCount"><a class="page-link" href="#">{{ page + 2}}</a></li>
+            <li @click="page=page+2" class="page-item" v-if="page+2<pagesCount"><a class="page-link" href="#">{{ page + 3 }}</a></li>
+            <li @click="page=page+3" class="page-item" v-if="page+3<pagesCount"><a class="page-link" href="#">{{ page + 4 }}</a></li>
+            <li class="page-item" :class="{ disabled: page >= pagesCount-1 }">
+                <a class="page-link" href="#" @click="page+=1" >Next</a>
+            </li>
+        </ul>
+    </nav>
+
 </template>
+
 <style scoped>
 .tournament-item {
     padding: 0.5rem;
