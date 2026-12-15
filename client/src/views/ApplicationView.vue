@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onBeforeMount } from 'vue';
+import { ref, onBeforeMount, computed } from 'vue';
 import axios from 'axios';
 import { storeToRefs } from 'pinia';
 import useProfileStore from '@/stores/profileStore';
@@ -14,6 +14,13 @@ const {
 const users = ref([])
 const tournaments = ref([])
 const applications = ref([])
+const page=ref(0)
+const pageItemsCount = ref(5)
+const applicationsFiltered=computed(() => {
+    return applications.value.slice(page.value * pageItemsCount.value,
+            (page.value + 1) * pageItemsCount.value
+        );
+})
 const applicationToAdd = ref({})
 const applicationToEdit = ref({})
 
@@ -193,7 +200,7 @@ onBeforeMount(async () => {
         </form>
     </div>
     <div>
-        <div v-for="item in applications" class="application-item">
+        <div v-for="item in applicationsFiltered" class="application-item">
             <b> Имя на турнире: {{ item.name }}, Пользователь: {{ item.user_instance?.username }}, Команда: {{
                 item.team_name }} {{ item.place }}, Турнир: {{ item.tournament_instance?.name }}, {{
                     item.approval ? "Approved" : "Not approved" }} </b>
@@ -298,7 +305,21 @@ onBeforeMount(async () => {
         </div>
     </div>
 
-
+    <nav aria-label="Page navigation example">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" :class="{disabled: page<=0}">
+                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page-=1" >Previous</a>
+            </li>
+            <li @click="page=page-1" class="page-item" v-if="page-1>=0"><a class="page-link" href="#">{{ page }}</a></li>
+            <li class="page-item active"><span class="page-link">{{ page+1 }}</span></li>
+            <li @click="page=page+1" class="page-item" v-if="page+1<pagesCount"><a class="page-link" href="#">{{ page + 2}}</a></li>
+            <li @click="page=page+2" class="page-item" v-if="page+2<pagesCount"><a class="page-link" href="#">{{ page + 3 }}</a></li>
+            <li @click="page=page+3" class="page-item" v-if="page+3<pagesCount"><a class="page-link" href="#">{{ page + 4 }}</a></li>
+            <li class="page-item" :class="{ disabled: page >= pagesCount-1 }">
+                <a class="page-link" href="#" @click="page+=1" >Next</a>
+            </li>
+        </ul>
+    </nav>
 
 
 </template>
