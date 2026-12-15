@@ -14,7 +14,7 @@ const tournamentsFiltered = computed(() => {
 const pagesCount = computed(() => {
     return Math.ceil(tournaments.value.length / pageItemsCount.value)
 })
-
+const stats=ref()
 
 
 const tournamentToEdit = ref({})
@@ -36,12 +36,15 @@ const tournamentAddImageUrlArray = ref([])
 const tournamentAddImageUrl = ref()
 
 
-
+async function fetchStats()
+{
+    const r = await axios.get("/api/tournaments/stats");
+    stats.value = r.data
+}
 async function fetchTournaments() {
     const r = await axios.get("/api/tournaments/");
     tournaments.value = r.data
 }
-
 async function checkTournamentPictureClick(picture, tournament) {
     tournamentImageUrlCheck.value = picture ? picture : null;
     try {
@@ -172,12 +175,16 @@ async function onTournamentUpdate() {
 }
 onBeforeMount(async () => {
     fetchTournaments();
+    fetchStats();
 })
 
 </script>
 
 <template>
     <a href="/api/tournaments/generate-excel/">Скачать excel</a>
+    <div>Всего турниров: {{ stats.count }}</div>
+    <div>Минимальное зафиксированное ограничение g_силы: {{ stats.min }}</div>
+    <div>Минимальное зафиксированное ограничение g_силы: {{ stats.max }}</div>
     <div class="p-2">
         <form @submit.prevent.stop="onTournamentAdd">
             <div class="row">

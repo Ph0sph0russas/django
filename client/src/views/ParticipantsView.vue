@@ -5,7 +5,7 @@ import axios from 'axios';
 
 
 
-
+const stats=ref()
 const applications = ref([])
 const games = ref([])
 const participants=ref([])
@@ -21,7 +21,11 @@ const participantsFiltered=computed(() => {
 const participantToAdd = ref({})
 const participantToEdit = ref({})
 
-
+async function fetchStats()
+{
+    const r = await axios.get("/api/participants/stats");
+    stats.value = r.data
+}
 async function fetchParticipant() {
     const r = await axios.get("/api/participants/");
     participants.value = r.data
@@ -68,13 +72,16 @@ onBeforeMount(async () => {
     fetchApplications();
     fetchGames();
     fetchParticipant();
+    fetchStats()
 })
 
 </script>
 
 <template>
 
-
+    <div>Всего участников: {{ stats.count }}</div>
+    <div>Участников, выигравших свои игры: {{ stats.winned }}</div>
+    <div>Участников, проигравших свои игры: {{ stats.losed }}</div>
 
 
     <div class="p-2">

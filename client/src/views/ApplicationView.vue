@@ -10,7 +10,7 @@ const {
     userId,
 } = storeToRefs(profileStore)
 
-
+const stats=ref()
 const users = ref([])
 const tournaments = ref([])
 const applications = ref([])
@@ -33,6 +33,11 @@ const applicationAddPictureRef = ref()
 const applicationAddImageUrl = ref()
 
 
+async function fetchStats()
+{
+    const r = await axios.get("/api/applications/stats");
+    stats.value = r.data
+}
 async function fetchApplications() {
     const r = await axios.get("/api/applications/")
     console.log(r.data)
@@ -133,6 +138,7 @@ onBeforeMount(async () => {
     fetchUsers();
     fetchTournaments();
     fetchApplications();
+    fetchStats();
 })
 
 </script>
@@ -140,8 +146,9 @@ onBeforeMount(async () => {
 <template>
 
 
-
-
+    <div>Всего заявок: {{ stats.count }}</div>
+    <div>Одобренных заявок: {{ stats.approved }}</div>
+    <div>Неодобренных заявок: {{ stats.notApproved }}</div>
     <div class="p-2">
         <form @submit.prevent.stop="onApplicationAdd">
             <div class="row">

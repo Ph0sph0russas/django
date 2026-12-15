@@ -10,6 +10,8 @@ from django.contrib.auth.models import User
 from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
+from django.db.models import Q, Avg, Count, Max, Min
+
 
 from bakugan_tournaments.models import Tournament, Game, Participants_in_game, Application, Profile, Tournament_picture
 from bakugan_tournaments.serializers import TournamentSerializer, GameSerializer, ParticipantsSerializer, ApplicationSerializer, ProfileSerializer, UserSerializer, TournamentPictureSerializer
@@ -48,7 +50,23 @@ class TournamentViewset(
             as_attachment=True,
             filename=f"Выгрузка.xlsx"
         )
-        return response    
+        return response
+    class StatsSerializer(serializers.Serializer):
+        count=serializers.IntegerField()
+        avg=serializers.FloatField()
+        max=serializers.IntegerField()
+        min=serializers.IntegerField()
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+        stats=Tournament.objects.aggregate(
+            count=Count("*"),
+            avg=Avg("g_power_limit"),
+            max=Max("g_power_limit"),
+            min=Min("g_power_limit")
+        )
+        serializer=self.StatsSerializer(instance=stats)
+        return Response(serializer.data)
+
     
 class TournamentPictureViewset(
     mixins.RetrieveModelMixin, 
@@ -77,6 +95,26 @@ class GameViewset(
 ):
     queryset= Game.objects.all()
     serializer_class=GameSerializer
+    class StatsSerializer(serializers.Serializer):
+        count=serializers.IntegerField()
+        ended = serializers.IntegerField()
+        notStarted = serializers.IntegerField()
+        started = serializers.IntegerField()
+        canceled = serializers.IntegerField()
+        uniquePlaces=serializers.IntegerField()
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+            stats=Game.objects.aggregate(
+                count=Count("*"),
+                ended=Count("id", filter=Q(status="Завершена")),
+                notStarted=Count("id", filter=Q(status="Не начата")),
+                started=Count("id", filter=Q(status="Начата")),
+                canceled=Count("id", filter=Q(status="Прервана")),
+                uniquePlaces=Count("place", distinct=True)
+            )
+            serializer=self.StatsSerializer(instance=stats)
+            return Response(serializer.data)
+    
 
 class ParticipantsViewset(
     mixins.RetrieveModelMixin, 
@@ -88,6 +126,19 @@ class ParticipantsViewset(
 ):
     queryset=Participants_in_game.objects.all()
     serializer_class=ParticipantsSerializer
+    class StatsSerializer(serializers.Serializer):
+        count=serializers.IntegerField()
+        winned=serializers.IntegerField()
+        losed=serializers.IntegerField()
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+            stats=Participants_in_game.objects.aggregate(
+                count=Count("*"),
+                winned=Count("id", filter=Q(win_or_lose=True)),
+                losed=Count("id", filter=Q(win_or_lose=False))
+            )
+            serializer=self.StatsSerializer(instance=stats)
+            return Response(serializer.data)    
 
 class ApplicationViewset(
     mixins.RetrieveModelMixin,
@@ -106,6 +157,19 @@ class ApplicationViewset(
         if self.request.user.profile.role !=1:
             qs = qs.filter(user=self.request.user)
         return qs
+    class StatsSerializer(serializers.Serializer):
+        count=serializers.IntegerField()
+        approved=serializers.IntegerField()
+        notApproved=serializers.IntegerField()
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def get_stats(self, request, *args, **kwargs):
+            stats=Application.objects.aggregate(
+                count=Count("*"),
+                approved=Count("id", filter=Q(approval=True)),
+                notApproved=Count("id", filter=Q(approval=False)),
+            )
+            serializer=self.StatsSerializer(instance=stats)
+            return Response(serializer.data)  
 
 
 class UsersViewset(mixins.ListModelMixin,
