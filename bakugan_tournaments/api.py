@@ -26,6 +26,25 @@ class TournamentViewset(
 ):
     queryset= Tournament.objects.all()
     serializer_class=TournamentSerializer
+    def get_queryset(self):
+        qs = super().get_queryset()
+        params = self.request.query_params
+
+        if params.get('name'):
+            qs = qs.filter(name__icontains=params['name'])
+        if params.get('prize'):
+            qs = qs.filter(prize__icontains=params['prize'])
+        if params.get('rules'):
+            qs = qs.filter(rules__icontains=params['rules'])
+        if params.get('stages_count'):
+            qs = qs.filter(stages_count=params['stages_count'])
+        if params.get('g_power_limit'):
+            qs = qs.filter(g_power_limit=params['g_power_limit'])
+        if params.get('start_date'):
+            qs = qs.filter(start_date=params['start_date'])
+        if params.get('end_date'):
+            qs = qs.filter(end_date=params['end_date'])
+        return qs
     @action(methods=['GET'], detail=False, url_path='generate-excel')
     def generate_excel(self, request, *args, **kwargs):
         wb = Workbook()
@@ -93,8 +112,24 @@ class GameViewset(
     mixins.ListModelMixin, 
     GenericViewSet
 ):
-    queryset= Game.objects.all()
+    queryset = Game.objects.select_related('tournament')
     serializer_class=GameSerializer
+    def get_queryset(self):
+        qs = super().get_queryset()
+        params = self.request.query_params
+        if params.get('tournament'):
+            qs = qs.filter(tournament_id=params['tournament'])
+        if params.get('place'):
+            qs = qs.filter(place__icontains=params['place'])
+        if params.get('start_date'):
+            qs = qs.filter(start_date=params['start_date'])
+        if params.get('end_date'):
+            qs = qs.filter(end_date=params['end_date'])
+        if params.get('stage'):
+            qs = qs.filter(stage=params['stage'])
+        if params.get('status'):
+            qs = qs.filter(status__icontains=params['status'])
+        return qs
     class StatsSerializer(serializers.Serializer):
         count=serializers.IntegerField()
         ended = serializers.IntegerField()
@@ -124,8 +159,32 @@ class ParticipantsViewset(
     mixins.ListModelMixin, 
     GenericViewSet
 ):
-    queryset=Participants_in_game.objects.all()
+    queryset = Participants_in_game.objects.select_related(
+        'game',
+        'game__tournament',
+        'application',
+        'application__user',
+        'application__tournament',
+    )
     serializer_class=ParticipantsSerializer
+    def get_queryset(self):
+            qs = super().get_queryset()
+            params = self.request.query_params
+    
+            if params.get('tournament'):
+                qs = qs.filter(game__tournament_id=params['tournament'])
+            if params.get('stage'):
+                qs = qs.filter(game__stage=params['stage'])
+            if params.get('name'):
+                qs = qs.filter(application__name__icontains=params['name'])
+            if params.get('username'):
+                qs = qs.filter(application__user__username__icontains=params['username'])
+            if params.get('team_name'):
+                qs = qs.filter(application__team_name__icontains=params['team_name'])
+            if params.get('win_or_lose'):
+                qs = qs.filter(win_or_lose=(params['win_or_lose'].lower() == 'true'))
+    
+            return qs
     class StatsSerializer(serializers.Serializer):
         count=serializers.IntegerField()
         winned=serializers.IntegerField()
@@ -148,7 +207,7 @@ class ApplicationViewset(
     mixins.ListModelMixin,
     GenericViewSet
 ):
-    queryset=Application.objects.all()
+    queryset = Application.objects.select_related('user', 'tournament')
     serializer_class=ApplicationSerializer
     def get_queryset(self):
         qs = super().get_queryset()
@@ -156,6 +215,17 @@ class ApplicationViewset(
             return qs.none()
         if self.request.user.profile.role !=1:
             qs = qs.filter(user=self.request.user)
+        params = self.request.query_params
+        if params.get('name'):
+            qs = qs.filter(name__icontains=params['name'])
+        if params.get('username'):
+            qs = qs.filter(user__username__icontains=params['username'])
+        if params.get('team_name'):
+            qs = qs.filter(team_name__icontains=params['team_name'])
+        if params.get('tournament'):
+            qs = qs.filter(tournament_id=params['tournament'])
+        if params.get('approval') in ('true', 'false'):
+            qs = qs.filter(approval=(params['approval'] == 'true'))
         return qs
     class StatsSerializer(serializers.Serializer):
         count=serializers.IntegerField()

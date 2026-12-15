@@ -1,15 +1,26 @@
 <script setup>
-import { ref, onBeforeMount, computed } from 'vue';
+import { ref, onBeforeMount, computed, watch } from 'vue';
 import axios from 'axios';
 
 
 
 
 const stats = ref()
+const filters = ref({
+    tournament: '',
+    place: '',
+    start_date: '',
+    end_date: '',
+    stage: '',
+    status: ''
+});
 const tournaments = ref([])
 const games = ref([])
 const page = ref(0)
 const pageItemsCount = ref(5)
+const pagesCount = computed(() => {
+    return Math.ceil(games.value.length / pageItemsCount.value)
+})
 const gamesFiltered = computed(() => {
     return games.value.slice(page.value * pageItemsCount.value,
         (page.value + 1) * pageItemsCount.value
@@ -26,8 +37,9 @@ async function fetchStats() {
 }
 
 async function fetchGames() {
-    const r = await axios.get("/api/games/")
-    console.log(r.data)
+    const r = await axios.get("/api/games/", {
+        params: { ...filters.value }
+    })
     games.value = r.data
 }
 async function fetchTournaments() {
@@ -42,11 +54,13 @@ async function onGameAdd() {
         ...gameToAdd.value,
     });
     await fetchGames()
+    await fetchStats()
 }
 
 async function onRemoveClick(game) {
     await axios.delete(`/api/games/${game.id}/`)
     await fetchGames()
+    await fetchStats()
 }
 async function onGameEditClick(game) {
     gameToEdit.value = { ...game }
@@ -57,7 +71,16 @@ async function onGameUpdate() {
         ...gameToEdit.value,
     });
     await fetchGames()
+    await fetchStats()
 }
+
+let timer = null;
+watch(filters, () => {
+    page.value = 0;
+    clearTimeout(timer);
+    timer = setTimeout(fetchGames, 300);
+}, { deep: true });
+
 onBeforeMount(async () => {
     fetchTournaments();
     fetchGames();
@@ -126,6 +149,54 @@ onBeforeMount(async () => {
                 <button class="btn btn-primary">Добавить</button>
             </div>
         </form>
+
+        <br>
+        Фильтры:
+        <div class="row">
+            <!--SELECT-->
+            <div class="col-auto">
+                <div class="form-floating">
+                    <select name="" id="" class="form-select" v-model="filters.tournament">
+                        <option value="">Все турниры</option>
+                        <option :value="t.id" v-for="t in tournaments">{{ t.name }}</option>
+                    </select>
+                    <label for="floatingInput">Турнир</label>
+                </div>
+            </div>
+
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="text" class="form-control" v-model="filters.place">
+                    <label for="floatingInput">Место проведения</label>
+                </div>
+            </div>
+
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="date" class="form-control" v-model="filters.start_date">
+                    <label for="floatingInput">Дата начала</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="date" class="form-control" v-model="filters.end_date">
+                    <label for="floatingInput">Дата окончания</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="number" min="1" class="form-control" v-model="filters.stage">
+                    <label for="floatingInput">Стадия</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="text" class="form-control" v-model="filters.status">
+                    <label for="floatingInput">Статус</label>
+                </div>
+            </div>
+
+        </div>
     </div>
     <div>
         <table class="table align-middle">
@@ -235,14 +306,18 @@ onBeforeMount(async () => {
             <li class="page-item" :class="{ disabled: page <= 0 }">
                 <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page -= 1">Previous</a>
             </li>
-            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page }}</a>
+            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page
+                    }}</a>
             </li>
             <li class="page-item active"><span class="page-link">{{ page + 1 }}</span></li>
-            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">{{ page +
+            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">{{
+                page +
                     2}}</a></li>
-            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">{{ page +
+            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">{{
+                page +
                     3 }}</a></li>
-            <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">{{ page +
+            <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">{{
+                page +
                     4 }}</a></li>
             <li class="page-item" :class="{ disabled: page >= pagesCount - 1 }">
                 <a class="page-link" href="#" @click="page += 1">Next</a>

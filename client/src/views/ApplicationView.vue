@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onBeforeMount, computed } from 'vue';
+import { ref, onBeforeMount, computed, watch } from 'vue';
 import axios from 'axios';
 import { storeToRefs } from 'pinia';
 import useProfileStore from '@/stores/profileStore';
@@ -11,11 +11,25 @@ const {
 } = storeToRefs(profileStore)
 
 const stats = ref()
+const filters = ref({
+    id: '',
+    name: '',
+    username: '',
+    team_name: '',
+    tournament: '',
+    approval: ''
+});
+
 const users = ref([])
 const tournaments = ref([])
 const applications = ref([])
+
+const pagesCount = computed(() => {
+    return Math.ceil(applications.value.length / pageItemsCount.value);
+});
 const page = ref(0)
 const pageItemsCount = ref(5)
+
 const applicationsFiltered = computed(() => {
     return applications.value.slice(page.value * pageItemsCount.value,
         (page.value + 1) * pageItemsCount.value
@@ -38,8 +52,9 @@ async function fetchStats() {
     stats.value = r.data
 }
 async function fetchApplications() {
-    const r = await axios.get("/api/applications/")
-    console.log(r.data)
+    const r = await axios.get("/api/applications/", {
+        params: { ...filters.value }
+    })
     applications.value = r.data
 }
 async function fetchTournaments() {
@@ -77,13 +92,14 @@ async function onApplicationAdd() {
         }
     })
     await fetchApplications()
+    await fetchStats()
 }
-
 
 
 async function onRemoveClick(application) {
     await axios.delete(`/api/applications/${application.id}/`)
     await fetchApplications()
+    await fetchStats()
 }
 
 async function applicationsAddPictureChange() {
@@ -127,7 +143,17 @@ async function onApplicationUpdate() {
         }
     })
     await fetchApplications()
+    await fetchStats()
 }
+
+
+let timer = null;
+watch(filters, () => {
+    page.value = 0;
+    clearTimeout(timer);
+    timer = setTimeout(fetchApplications, 300);
+}, { deep: true });
+
 
 onBeforeMount(async () => {
     fetchUsers();
@@ -200,6 +226,47 @@ onBeforeMount(async () => {
                 <button class="btn btn-primary">Добавить</button>
             </div>
         </form>
+        Фильтры:
+        <br>
+        <div class="row">
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="text" class="form-control" v-model="filters.name">
+                    <label>Имя на турнире</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="text" class="form-control" v-model="filters.username">
+                    <label>Пользователь</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="text" class="form-control" v-model="filters.team_name">
+                    <label>Команда</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <select class="form-select" v-model="filters.tournament">
+                        <option value="">Все турниры</option>
+                        <option :value="t.id" v-for="t in tournaments" :key="t.id">{{ t.name }}</option>
+                    </select>
+                    <label>Турнир</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <select class="form-select" v-model="filters.approval">
+                        <option value="">Все</option>
+                        <option value="true">Approved</option>
+                        <option value="false">Not approved</option>
+                    </select>
+                    <label>Одобрение</label>
+                </div>
+            </div>
+        </div>
     </div>
     <div>
         <table class="table align-middle">
@@ -219,7 +286,7 @@ onBeforeMount(async () => {
                 <tr v-for="item in applicationsFiltered" :key="item.id">
                     <th scope="row">{{ item.id }}</th>
                     <td>{{ item.name }}</td>
-                    <td>{{ item.user_instance?.username}}</td>
+                    <td>{{ item.user_instance?.username }}</td>
                     <td>
                         {{ item.team_name }}
                         <span v-if="item.place" class="text-muted">({{ item.place }})</span>
@@ -344,14 +411,18 @@ onBeforeMount(async () => {
             <li class="page-item" :class="{ disabled: page <= 0 }">
                 <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page -= 1">Previous</a>
             </li>
-            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page }}</a>
+            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page
+                    }}</a>
             </li>
             <li class="page-item active"><span class="page-link">{{ page + 1 }}</span></li>
-            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">{{ page +
+            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">{{
+                page +
                     2}}</a></li>
-            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">{{ page +
+            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">{{
+                page +
                     3 }}</a></li>
-            <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">{{ page +
+            <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">{{
+                page +
                     4 }}</a></li>
             <li class="page-item" :class="{ disabled: page >= pagesCount - 1 }">
                 <a class="page-link" href="#" @click="page += 1">Next</a>

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onBeforeMount, computed } from 'vue';
+import { ref, onBeforeMount, computed, watch } from 'vue';
 import axios from 'axios';
 
 
@@ -15,7 +15,11 @@ const pagesCount = computed(() => {
     return Math.ceil(tournaments.value.length / pageItemsCount.value)
 })
 const stats = ref()
-
+const filters = ref({
+    name: '', prize: '', rules: '',
+    stages_count: '', g_power_limit: '',
+    start_date: '', end_date: ''
+});
 
 const tournamentToEdit = ref({})
 const tournamentEditImageUrl = ref()
@@ -41,7 +45,9 @@ async function fetchStats() {
     stats.value = r.data
 }
 async function fetchTournaments() {
-    const r = await axios.get("/api/tournaments/");
+    const r = await axios.get("/api/tournaments/", {
+        params:{...filters.value}
+    });
     tournaments.value = r.data
 }
 async function checkTournamentPictureClick(picture, tournament) {
@@ -106,11 +112,13 @@ async function onTournamentAdd() {
     tournamentAddPictureRef.value.value = null;
     tournamentAddImageUrlArray.value = []
     await fetchTournaments()
+    await fetchStats()
 }
 
 async function onRemoveClick(tournament) {
     await axios.delete(`/api/tournaments/${tournament.id}/`)
     await fetchTournaments()
+    await fetchStats()
 }
 async function onTournamentEditClick(tournament) {
     tournamentToEdit.value = { ...tournament }
@@ -172,6 +180,16 @@ async function onTournamentUpdate() {
 
     await fetchTournaments()
 }
+
+let timer = null;
+
+watch(filters, () => {
+    page.value = 0;
+    clearTimeout(timer);
+    timer = setTimeout(fetchTournaments, 300);
+}, { deep: true });
+
+
 onBeforeMount(async () => {
     fetchStats();
     fetchTournaments();
@@ -244,6 +262,52 @@ onBeforeMount(async () => {
                 <button class="btn btn-primary">Добавить</button>
             </div>
         </form>
+        Фильтры:
+        <br>
+        <div class="row">
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="text" class="form-control" v-model="filters.name">
+                    <label for="floatingInput">Название</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="date" class="form-control" v-model="filters.start_date">
+                    <label for="floatingInput">Дата начала</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="date" class="form-control" v-model="filters.end_date">
+                    <label for="floatingInput">Дата окончания</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="number" min="1" class="form-control" v-model="filters.stages_count">
+                    <label for="floatingInput">Количество стадий</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="text" class="form-control" v-model="filters.prize">
+                    <label for="floatingInput">Приз</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="number" min="250" class="form-control" v-model="filters.g_power_limit">
+                    <label for="floatingInput">Ограничение силы</label>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="form-floating">
+                    <input type="text" class="form-control" v-model="filters.rules">
+                    <label for="floatingInput">Правила</label>
+                </div>
+            </div>
+        </div>
     </div>
     <div>
         <table class="table align-middle">
@@ -408,15 +472,16 @@ onBeforeMount(async () => {
             <li class="page-item" :class="{ disabled: page <= 0 }">
                 <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page -= 1">Previous</a>
             </li>
-            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page }}</a>
+            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page
+            }}</a>
             </li>
             <li class="page-item active"><span class="page-link">{{ page + 1 }}</span></li>
             <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">
-                {{ page + 2 }}</a></li>
+                    {{ page + 2 }}</a></li>
             <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">
-                {{ page + 3 }}</a></li>
+                    {{ page + 3 }}</a></li>
             <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">
-                {{ page + 4 }}</a></li>
+                    {{ page + 4 }}</a></li>
             <li class="page-item" :class="{ disabled: page >= pagesCount - 1 }">
                 <a class="page-link" href="#" @click="page += 1">Next</a>
             </li>
