@@ -11,7 +11,7 @@ class Profile(models.Model):
         participant = 2
     user = models.OneToOneField("auth.User", on_delete=models.CASCADE, null=True, blank=True)
     role = models.IntegerField("Роль", choices=Role, default=Role.undefined)
-
+    totp_key=models.TextField("TOTP ключ", null=True, blank=True)
     def __str__(self):
         return self.user.username if self.user else f"Profile {self.id}"
 

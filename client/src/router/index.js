@@ -5,6 +5,7 @@ import LoginPage from '../views/LogicPage.vue'
 import GamesView from '../views/GamesView.vue'
 import ParticipantsView from '../views/ParticipantsView.vue'
 import ApplicationView from '@/views/ApplicationView.vue'
+import TOTPPage from '@/views/TOTPPage.vue'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   linkActiveClass: "active",
@@ -36,6 +37,12 @@ const router = createRouter({
       path: "/applications",
       name: "ApplicationView",
       component: ApplicationView
+    },
+    {
+      path:"/totp",
+      name: "TOTPPage",
+      component: TOTPPage,
+
     }
   ],
 })

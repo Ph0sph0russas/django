@@ -1,3 +1,6 @@
+import datetime
+
+import pyotp
 from rest_framework.viewsets import GenericViewSet
 from rest_framework import mixins, viewsets, serializers
 from rest_framework.decorators import action
@@ -11,6 +14,7 @@ from django.contrib.auth import logout as django_logout
 from django.contrib.auth import login as django_login
 from django.contrib.auth import authenticate
 from django.db.models import Q, Avg, Count, Max, Min
+from bakugan_tournaments.permission import TotpRequired
 
 
 from bakugan_tournaments.models import Tournament, Game, Participants_in_game, Application, Profile, Tournament_picture
@@ -24,6 +28,8 @@ class TournamentViewset(
     mixins.ListModelMixin, 
     GenericViewSet
 ):
+
+    permission_classes=[TotpRequired]
     queryset= Tournament.objects.all()
     serializer_class=TournamentSerializer
     def get_queryset(self):
@@ -96,6 +102,7 @@ class TournamentPictureViewset(
     GenericViewSet
 ):
     serializer_class=TournamentPictureSerializer
+    permission_classes=[TotpRequired]
     def get_queryset(self):
         queryset=Tournament_picture.objects.all()
         tournament_id=self.request.query_params.get('tournament')
@@ -114,6 +121,7 @@ class GameViewset(
 ):
     queryset = Game.objects.select_related('tournament')
     serializer_class=GameSerializer
+    permission_classes=[TotpRequired]
     def get_queryset(self):
         qs = super().get_queryset()
         params = self.request.query_params
@@ -159,6 +167,7 @@ class ParticipantsViewset(
     mixins.ListModelMixin, 
     GenericViewSet
 ):
+    permission_classes=[TotpRequired]
     queryset = Participants_in_game.objects.select_related(
         'game',
         'game__tournament',
@@ -207,6 +216,7 @@ class ApplicationViewset(
     mixins.ListModelMixin,
     GenericViewSet
 ):
+    permission_classes=[TotpRequired]
     queryset = Application.objects.select_related('user', 'tournament')
     serializer_class=ApplicationSerializer
     def get_queryset(self):
@@ -275,8 +285,40 @@ class ProfileViewset(mixins.RetrieveModelMixin,
         
         return Response(data=data)
 
+
+    @action(detail=False, url_path="refresh-totp", methods=['POST'])
+    def refresh_totp(self, request, *args, **kwargs):
+        random_str=pyotp.random_base32()
+        
+        
+        self.request.user.profile.totp_key = random_str
+        self.request.user.profile.save()
+        k=pyotp.totp.TOTP(self.request.user.profile.totp_key)
+
+        url=k.provisioning_uri(name=self.request.user.username, issuer_name="Турниры бакуган")
+        return Response({
+            "url": url
+        })
     
+    @action(detail=False, url_path="validate-totp", methods=["POST"])
+    def validate_totp(self, request, *args, **kwargs):
+        class InnerSerializer(serializers.Serializer):
+            key=serializers.CharField()
+        serializer=InnerSerializer(data=self.request.data)
+        serializer.is_valid()
+
+        k=pyotp.totp.TOTP(self.request.user.profile.totp_key)
+        if k.verify(serializer.validated_data['key']):
+            request.session["totp_activated"]=True
+            request.session['totp_timeout'] = datetime.datetime.now().timestamp() + 30
+            return Response({'status': 'ok'})
+        request.session["totp_activated"]=False
+        return Response({'status': 'restricted'}, 403)
     
+
+
+
+
     @action(detail=False, url_path="logout", methods=['POST'])
     def logout(self, request, *args, **kwargs):
         django_logout(self.request)

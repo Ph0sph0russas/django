@@ -44,6 +44,9 @@ async function onLogoutButtonClick(){
                     <li class="nav-item">
                         <router-link class="nav-link" to="/login">Вход</router-link>
                     </li>
+                    <li class="nav-item">
+                        <router-link class="nav-link" to="/totp">TOTP</router-link>
+                    </li>
                     
                 </ul>
                 <ul class="navbar-nav">
