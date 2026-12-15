@@ -1,7 +1,14 @@
 <script setup>
 import { ref, onBeforeMount, computed, watch } from 'vue';
 import axios from 'axios';
+import useProfileStore from '@/stores/profileStore';
+import { storeToRefs } from 'pinia';
 
+const profileStore = useProfileStore()
+const {
+    userRole,
+    isAuth,
+} = storeToRefs(profileStore)
 
 
 
@@ -100,7 +107,7 @@ onBeforeMount(async () => {
 
 
     <div class="p-2">
-        <form @submit.prevent.stop="onGameAdd">
+        <form @submit.prevent.stop="onGameAdd" v-if="isAuth && userRole==1">
             <div class="row">
                 <!--SELECT-->
                 <div class="col-auto">
@@ -209,7 +216,7 @@ onBeforeMount(async () => {
                     <th scope="col">Дата окончания</th>
                     <th scope="col">Стадия</th>
                     <th scope="col">Статус</th>
-                    <th scope="col">Действия</th>
+                    <th scope="col" v-if="isAuth && userRole==1">Действия</th>
                 </tr>
             </thead>
             <tbody>
@@ -221,7 +228,7 @@ onBeforeMount(async () => {
                     <td>{{ item.end_date }}</td>
                     <td>{{ item.stage }}</td>
                     <td>{{ item.status }}</td>
-                    <td>
+                    <td v-if="isAuth && userRole==1">
                         <button class="btn btn-success btn-sm me-1" @click="onGameEditClick(item)"
                             data-bs-toggle="modal" data-bs-target="#editGameModal">
                             <i class="bi bi-pencil"></i>

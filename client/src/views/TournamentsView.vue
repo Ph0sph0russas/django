@@ -1,7 +1,14 @@
 <script setup>
 import { ref, onBeforeMount, computed, watch } from 'vue';
 import axios from 'axios';
+import useProfileStore from '@/stores/profileStore';
+import { storeToRefs } from 'pinia';
 
+const profileStore = useProfileStore()
+const {
+    userRole,
+    isAuth,
+} = storeToRefs(profileStore)
 
 const tournaments = ref([])
 const page = ref(0)
@@ -52,6 +59,7 @@ async function fetchTournaments() {
 }
 async function checkTournamentPictureClick(picture, tournament) {
     tournamentImageUrlCheck.value = picture ? picture : null;
+    tournamentImagesUrlsCheck.value = []
     try {
         const r = await axios.get(`/api/tournament_pictures/`, {
             params: {
@@ -203,7 +211,7 @@ onBeforeMount(async () => {
     <div>Минимальное зафиксированное ограничение g_силы: {{ stats?.min }}</div>
     <div>Максимальное зафиксированное ограничение g_силы: {{ stats?.max }}</div>
     <div class="p-2">
-        <form @submit.prevent.stop="onTournamentAdd">
+        <form @submit.prevent.stop="onTournamentAdd" v-if="isAuth && userRole==1">
             <div class="row">
                 <div class="col-auto">
                     <div class="form-floating">
@@ -322,7 +330,7 @@ onBeforeMount(async () => {
                     <th scope="col">Ограничение силы</th>
                     <th scope="col">Правила</th>
                     <th scope="col">Превью</th>
-                    <th scope="col">Действия</th>
+                    <th scope="col" v-if="isAuth && userRole==1">Действия</th>
                 </tr>
             </thead>
             <tbody>
@@ -341,7 +349,7 @@ onBeforeMount(async () => {
                             data-bs-target="#checkTournamentPicture" alt="">
                         <span v-else>—</span>
                     </td>
-                    <td>
+                    <td v-if="isAuth && userRole==1">
                         <button class="btn btn-success btn-sm me-1" @click="onTournamentEditClick(item)"
                             data-bs-toggle="modal" data-bs-target="#editTournamentModal">
                             <i class="bi bi-pencil"></i>

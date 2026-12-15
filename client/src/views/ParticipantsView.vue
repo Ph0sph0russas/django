@@ -1,7 +1,14 @@
 <script setup>
 import { ref, onBeforeMount, computed, watch } from 'vue';
 import axios from 'axios';
+import useProfileStore from '@/stores/profileStore';
+import { storeToRefs } from 'pinia';
 
+const profileStore = useProfileStore()
+const {
+    userRole,
+    isAuth,
+} = storeToRefs(profileStore)
 
 
 
@@ -113,7 +120,7 @@ onBeforeMount(async () => {
 
 
     <div class="p-2">
-        <form @submit.prevent.stop="onParticipantAdd">
+        <form @submit.prevent.stop="onParticipantAdd" v-if="isAuth && userRole==1">
             <div class="row">
                 <!--SELECT-->
                 <div class="col-auto">
@@ -172,7 +179,7 @@ onBeforeMount(async () => {
                     <label>Никнейм</label>
                 </div>
             </div>
-            <div class="col-auto">
+            <div class="col-auto" v-if="isAuth && userRole==1">
                 <div class="form-floating">
                     <input type="text" class="form-control" v-model="filters.username">
                     <label>Пользователь</label>

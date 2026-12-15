@@ -35,7 +35,6 @@ class TournamentViewset(
     def get_queryset(self):
         qs = super().get_queryset()
         params = self.request.query_params
-
         if params.get('name'):
             qs = qs.filter(name__icontains=params['name'])
         if params.get('prize'):
