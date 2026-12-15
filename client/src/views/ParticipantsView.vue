@@ -5,24 +5,23 @@ import axios from 'axios';
 
 
 
-const stats=ref()
+const stats = ref()
 const applications = ref([])
 const games = ref([])
-const participants=ref([])
-const page=ref(0)
+const participants = ref([])
+const page = ref(0)
 const pageItemsCount = ref(5)
-const participantsFiltered=computed(() => {
+const participantsFiltered = computed(() => {
     return participants.value.slice(page.value * pageItemsCount.value,
-            (page.value + 1) * pageItemsCount.value
-        );
+        (page.value + 1) * pageItemsCount.value
+    );
 })
 
 
 const participantToAdd = ref({})
 const participantToEdit = ref({})
 
-async function fetchStats()
-{
+async function fetchStats() {
     const r = await axios.get("/api/participants/stats");
     stats.value = r.data
 }
@@ -34,19 +33,17 @@ async function fetchGames() {
     const r = await axios.get("/api/games/")
     games.value = r.data
 }
-async function fetchApplications()
-{
+async function fetchApplications() {
     const r = await axios.get("/api/applications/")
     console.log(r.data)
-    applications.value=r.data
+    applications.value = r.data
 }
 
 
 
 async function onParticipantAdd() {
-    if(participantToAdd.value.win_or_lose==null)
-    {
-        participantToAdd.value.win_or_lose=false
+    if (participantToAdd.value.win_or_lose == null) {
+        participantToAdd.value.win_or_lose = false
     }
     await axios.post("/api/participants/", {
         ...participantToAdd.value,
@@ -79,9 +76,9 @@ onBeforeMount(async () => {
 
 <template>
 
-    <div>Всего участников: {{ stats.count }}</div>
-    <div>Участников, выигравших свои игры: {{ stats.winned }}</div>
-    <div>Участников, проигравших свои игры: {{ stats.losed }}</div>
+    <div>Всего участников: {{ stats?.count }}</div>
+    <div>Участников, выигравших свои игры: {{ stats?.winned }}</div>
+    <div>Участников, проигравших свои игры: {{ stats?.losed }}</div>
 
 
     <div class="p-2">
@@ -91,7 +88,8 @@ onBeforeMount(async () => {
                 <div class="col-auto">
                     <div class="form-floating">
                         <select name="" id="" class="form-select" v-model="participantToAdd.game" required>
-                            <option :value="t.id" v-for="t in games">{{ t.tournament_instance?.name }} Стадия:{{ t.stage }}</option>
+                            <option :value="t.id" v-for="t in games">{{ t.tournament_instance?.name }} Стадия:{{ t.stage
+                                }}</option>
                         </select>
                         <label for="floatingInput">Игра</label>
                     </div>
@@ -101,12 +99,13 @@ onBeforeMount(async () => {
                 <div class="col-auto">
                     <div class="form-floating">
                         <select name="" id="" class="form-select" v-model="participantToAdd.application" required>
-                            <option :value="t.id" v-for="t in applications">{{ t.user_instance?.username }}, {{ t.team_name }}, {{ t.tournament_instance?.name }}</option>
+                            <option :value="t.id" v-for="t in applications">{{ t.user_instance?.username }}, {{
+                                t.team_name }}, {{ t.tournament_instance?.name }}</option>
                         </select>
                         <label for="floatingInput">Заявка</label>
                     </div>
                 </div>
-                
+
                 <div class="col-auto">
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" v-model="participantToAdd.win_or_lose">
@@ -120,21 +119,47 @@ onBeforeMount(async () => {
         </form>
     </div>
     <div>
-        <div v-for="item in participantsFiltered" class="participant-item">
-            <b> {{ item.game_instance?.tournament_instance?.name }}, 
-                Стадия: {{ item.game_instance?.stage }}, 
-                Никнейм: {{ item.application_instance?.name }},
-                Пользователь: {{ item.application_instance?.user_instance?.username }}, 
-                Команда: {{ item.application_instance?.team_name }}  </b>
-                <b>{{ item.win_or_lose ? "Win" : "Lose" }}</b>
-            <button class="btn btn-success" @click="onParticipantEditClick(item)" data-bs-toggle="modal"
-                data-bs-target="#editParticipantModal">
-                <i class="bi bi-pencil"></i>
-            </button>
-            <button class="btn btn-danger" @click="onRemoveClick(item)">
-                <i class="bi bi-x"></i>
-            </button>
-        </div>
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Турнир</th>
+                    <th scope="col">Стадия</th>
+                    <th scope="col">Никнейм</th>
+                    <th scope="col">Пользователь</th>
+                    <th scope="col">Команда</th>
+                    <th scope="col">Результат</th>
+                    <th scope="col">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="item in participantsFiltered" :key="item.id">
+                    <th scope="row">{{ item.id }}</th>
+                    <td>{{ item.game_instance?.tournament_instance?.name}}</td>
+                    <td>{{ item.game_instance?.stage}}</td>
+                    <td>{{ item.application_instance?.name}}</td>
+                    <td>{{ item.application_instance?.user_instance?.username}}</td>
+                    <td>{{ item.application_instance?.team_name}}</td>
+                    <td>
+                        <span :class="item.win_or_lose ? 'text-success fw-bold' : 'text-danger fw-bold'">
+                            {{ item.win_or_lose ? "Win" : "Lose" }}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-success btn-sm me-1" @click="onParticipantEditClick(item)"
+                            data-bs-toggle="modal" data-bs-target="#editParticipantModal">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" @click="onRemoveClick(item)">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr v-if="participantsFiltered.length == 0">
+                    <td colspan="8" class="text-center text-muted">Ничего не найдено</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
 
@@ -148,33 +173,36 @@ onBeforeMount(async () => {
                 </div>
                 <div class="modal-body">
                     <div class="row">
-                <!--SELECT-->
-                <div class="col-auto">
-                    <div class="form-floating">
-                        <select name="" id="" class="form-select" v-model="participantToEdit.game" required>
-                            <option :value="t.id" v-for="t in games">{{ t.tournament_instance?.name }} Стадия:{{ t.stage }}</option>
-                        </select>
-                        <label for="floatingInput">Игра</label>
-                    </div>
-                </div>
+                        <!--SELECT-->
+                        <div class="col-auto">
+                            <div class="form-floating">
+                                <select name="" id="" class="form-select" v-model="participantToEdit.game" required>
+                                    <option :value="t.id" v-for="t in games">{{ t.tournament_instance?.name }} Стадия:{{
+                                        t.stage }}</option>
+                                </select>
+                                <label for="floatingInput">Игра</label>
+                            </div>
+                        </div>
 
-                <!--SELECT-->
-                <div class="col-auto">
-                    <div class="form-floating">
-                        <select name="" id="" class="form-select" v-model="participantToEdit.application" required>
-                            <option :value="t.id" v-for="t in applications">{{ t.user_instance?.username }}, {{ t.team_name }}, {{ t.tournament_instance?.name }}</option>
-                        </select>
-                        <label for="floatingInput">Заявка</label>
+                        <!--SELECT-->
+                        <div class="col-auto">
+                            <div class="form-floating">
+                                <select name="" id="" class="form-select" v-model="participantToEdit.application"
+                                    required>
+                                    <option :value="t.id" v-for="t in applications">{{ t.user_instance?.username }}, {{
+                                        t.team_name }}, {{ t.tournament_instance?.name }}</option>
+                                </select>
+                                <label for="floatingInput">Заявка</label>
+                            </div>
+                        </div>
+
+                        <div class="col-auto">
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" v-model="participantToEdit.win_or_lose">
+                                <label class="form-check-label" for="exampleCheck1">Победа/поражение</label>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                
-                <div class="col-auto">
-                    <div class="form-check">
-                        <input type="checkbox" class="form-check-input" v-model="participantToEdit.win_or_lose">
-                        <label class="form-check-label" for="exampleCheck1">Победа/поражение</label>
-                    </div>
-                </div>
-            </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
@@ -189,16 +217,20 @@ onBeforeMount(async () => {
 
     <nav aria-label="Page navigation example">
         <ul class="pagination justify-content-center">
-            <li class="page-item" :class="{disabled: page<=0}">
-                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page-=1" >Previous</a>
+            <li class="page-item" :class="{ disabled: page <= 0 }">
+                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page -= 1">Previous</a>
             </li>
-            <li @click="page=page-1" class="page-item" v-if="page-1>=0"><a class="page-link" href="#">{{ page }}</a></li>
-            <li class="page-item active"><span class="page-link">{{ page+1 }}</span></li>
-            <li @click="page=page+1" class="page-item" v-if="page+1<pagesCount"><a class="page-link" href="#">{{ page + 2}}</a></li>
-            <li @click="page=page+2" class="page-item" v-if="page+2<pagesCount"><a class="page-link" href="#">{{ page + 3 }}</a></li>
-            <li @click="page=page+3" class="page-item" v-if="page+3<pagesCount"><a class="page-link" href="#">{{ page + 4 }}</a></li>
-            <li class="page-item" :class="{ disabled: page >= pagesCount-1 }">
-                <a class="page-link" href="#" @click="page+=1" >Next</a>
+            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page }}</a>
+            </li>
+            <li class="page-item active"><span class="page-link">{{ page + 1 }}</span></li>
+            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">{{ page +
+                    2}}</a></li>
+            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">{{ page +
+                    3 }}</a></li>
+            <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">{{ page +
+                    4 }}</a></li>
+            <li class="page-item" :class="{ disabled: page >= pagesCount - 1 }">
+                <a class="page-link" href="#" @click="page += 1">Next</a>
             </li>
         </ul>
     </nav>

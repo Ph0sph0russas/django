@@ -5,23 +5,22 @@ import axios from 'axios';
 
 
 
-const stats=ref()
+const stats = ref()
 const tournaments = ref([])
 const games = ref([])
-const page=ref(0)
+const page = ref(0)
 const pageItemsCount = ref(5)
-const gamesFiltered=computed(() => {
+const gamesFiltered = computed(() => {
     return games.value.slice(page.value * pageItemsCount.value,
-            (page.value + 1) * pageItemsCount.value
-        );
+        (page.value + 1) * pageItemsCount.value
+    );
 })
 const gameToAdd = ref({})
 const gameToEdit = ref({})
 
 
 
-async function fetchStats()
-{
+async function fetchStats() {
     const r = await axios.get("/api/games/stats");
     stats.value = r.data
 }
@@ -69,12 +68,12 @@ onBeforeMount(async () => {
 
 <template>
 
-    <div>Всего игр: {{ stats.count }}</div>
-    <div>Завершённых: {{ stats.ended }}</div>
-    <div>Не начавшихся: {{ stats.notStarted }}</div>
-    <div>Начавшихся: {{ stats.started }}</div>
-    <div>Прерванных: {{ stats.canceled }}</div>
-    <div>Уникальных мест проведения: {{ stats.uniquePlaces }}</div>
+    <div>Всего игр: {{ stats?.count }}</div>
+    <div>Завершённых: {{ stats?.ended }}</div>
+    <div>Не начавшихся: {{ stats?.notStarted }}</div>
+    <div>Начавшихся: {{ stats?.started }}</div>
+    <div>Прерванных: {{ stats?.canceled }}</div>
+    <div>Уникальных мест проведения: {{ stats?.uniquePlaces }}</div>
 
 
     <div class="p-2">
@@ -129,16 +128,43 @@ onBeforeMount(async () => {
         </form>
     </div>
     <div>
-        <div v-for="item in gamesFiltered" class="game-item">
-            <b> Стадия{{ item.stage }} {{ item.status }} {{ item.place }} </b><b>{{ item.tournament_instance?.name}}</b>
-            <button class="btn btn-success" @click="onGameEditClick(item)" data-bs-toggle="modal"
-                data-bs-target="#editGameModal">
-                <i class="bi bi-pencil"></i>
-            </button>
-            <button class="btn btn-danger" @click="onRemoveClick(item)">
-                <i class="bi bi-x"></i>
-            </button>
-        </div>
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Турнир</th>
+                    <th scope="col">Место проведения</th>
+                    <th scope="col">Дата начала</th>
+                    <th scope="col">Дата окончания</th>
+                    <th scope="col">Стадия</th>
+                    <th scope="col">Статус</th>
+                    <th scope="col">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="item in gamesFiltered" :key="item.id">
+                    <th scope="row">{{ item.id }}</th>
+                    <td>{{ item.tournament_instance?.name }}</td>
+                    <td>{{ item.place }}</td>
+                    <td>{{ item.start_date }}</td>
+                    <td>{{ item.end_date }}</td>
+                    <td>{{ item.stage }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>
+                        <button class="btn btn-success btn-sm me-1" @click="onGameEditClick(item)"
+                            data-bs-toggle="modal" data-bs-target="#editGameModal">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" @click="onRemoveClick(item)">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr v-if="gamesFiltered.length == 0">
+                    <td colspan="8" class="text-center text-muted">Ничего не найдено</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
 
@@ -206,16 +232,20 @@ onBeforeMount(async () => {
 
     <nav aria-label="Page navigation example">
         <ul class="pagination justify-content-center">
-            <li class="page-item" :class="{disabled: page<=0}">
-                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page-=1" >Previous</a>
+            <li class="page-item" :class="{ disabled: page <= 0 }">
+                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page -= 1">Previous</a>
             </li>
-            <li @click="page=page-1" class="page-item" v-if="page-1>=0"><a class="page-link" href="#">{{ page }}</a></li>
-            <li class="page-item active"><span class="page-link">{{ page+1 }}</span></li>
-            <li @click="page=page+1" class="page-item" v-if="page+1<pagesCount"><a class="page-link" href="#">{{ page + 2}}</a></li>
-            <li @click="page=page+2" class="page-item" v-if="page+2<pagesCount"><a class="page-link" href="#">{{ page + 3 }}</a></li>
-            <li @click="page=page+3" class="page-item" v-if="page+3<pagesCount"><a class="page-link" href="#">{{ page + 4 }}</a></li>
-            <li class="page-item" :class="{ disabled: page >= pagesCount-1 }">
-                <a class="page-link" href="#" @click="page+=1" >Next</a>
+            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page }}</a>
+            </li>
+            <li class="page-item active"><span class="page-link">{{ page + 1 }}</span></li>
+            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">{{ page +
+                    2}}</a></li>
+            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">{{ page +
+                    3 }}</a></li>
+            <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">{{ page +
+                    4 }}</a></li>
+            <li class="page-item" :class="{ disabled: page >= pagesCount - 1 }">
+                <a class="page-link" href="#" @click="page += 1">Next</a>
             </li>
         </ul>
     </nav>

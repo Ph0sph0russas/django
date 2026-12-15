@@ -10,16 +10,16 @@ const {
     userId,
 } = storeToRefs(profileStore)
 
-const stats=ref()
+const stats = ref()
 const users = ref([])
 const tournaments = ref([])
 const applications = ref([])
-const page=ref(0)
+const page = ref(0)
 const pageItemsCount = ref(5)
-const applicationsFiltered=computed(() => {
+const applicationsFiltered = computed(() => {
     return applications.value.slice(page.value * pageItemsCount.value,
-            (page.value + 1) * pageItemsCount.value
-        );
+        (page.value + 1) * pageItemsCount.value
+    );
 })
 const applicationToAdd = ref({})
 const applicationToEdit = ref({})
@@ -33,8 +33,7 @@ const applicationAddPictureRef = ref()
 const applicationAddImageUrl = ref()
 
 
-async function fetchStats()
-{
+async function fetchStats() {
     const r = await axios.get("/api/applications/stats");
     stats.value = r.data
 }
@@ -63,15 +62,13 @@ async function onApplicationAdd() {
     formData.set('tournament', applicationToAdd.value.tournament)
     formData.set('approval', applicationToAdd.value.approval ? 'true' : 'false')
     formData.set('team_name', applicationToAdd.value.team_name)
-    if (userRole.value==2)
-    {
+    if (userRole.value == 2) {
         formData.set('user', userId.value)
     }
-    else if (userRole.value==1)
-    {
+    else if (userRole.value == 1) {
         formData.set('user', applicationToAdd.value.user)
     }
-   
+
 
 
     await axios.post("/api/applications/", formData, {
@@ -116,12 +113,10 @@ async function onApplicationUpdate() {
     formData.set('tournament', applicationToEdit.value.tournament)
     formData.set('approval', applicationToEdit.value.approval)
     formData.set('team_name', applicationToEdit.value.team_name)
-    if (userRole.value==2)
-    {
+    if (userRole.value == 2) {
         formData.set('user', userId.value)
     }
-    else if (userRole.value==1)
-    {
+    else if (userRole.value == 1) {
         formData.set('user', applicationToEdit.value.user)
     }
 
@@ -146,9 +141,9 @@ onBeforeMount(async () => {
 <template>
 
 
-    <div>Всего заявок: {{ stats.count }}</div>
-    <div>Одобренных заявок: {{ stats.approved }}</div>
-    <div>Неодобренных заявок: {{ stats.notApproved }}</div>
+    <div>Всего заявок: {{ stats?.count }}</div>
+    <div>Одобренных заявок: {{ stats?.approved }}</div>
+    <div>Неодобренных заявок: {{ stats?.notApproved }}</div>
     <div class="p-2">
         <form @submit.prevent.stop="onApplicationAdd">
             <div class="row">
@@ -175,8 +170,8 @@ onBeforeMount(async () => {
                         <label for="floatingInput">Турнир</label>
                     </div>
                 </div>
-                
-                <div v-if="userRole==1" class="col-auto">
+
+                <div v-if="userRole == 1" class="col-auto">
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" v-model="applicationToAdd.approval">
                         <label class="form-check-label" for="exampleCheck1">Одобрение</label>
@@ -184,8 +179,8 @@ onBeforeMount(async () => {
                 </div>
                 <!--SELECT-->
                 <div class="col-auto">
-                    
-                    <div v-if="userRole==1" class="form-floating">
+
+                    <div v-if="userRole == 1" class="form-floating">
                         <select name="" id="" class="form-select" v-model="applicationToAdd.user" required>
                             <option :value="t.id" v-for="t in users">{{ t.username }}</option>
                         </select>
@@ -207,23 +202,55 @@ onBeforeMount(async () => {
         </form>
     </div>
     <div>
-        <div v-for="item in applicationsFiltered" class="application-item">
-            <b> Имя на турнире: {{ item.name }}, Пользователь: {{ item.user_instance?.username }}, Команда: {{
-                item.team_name }} {{ item.place }}, Турнир: {{ item.tournament_instance?.name }}, {{
-                    item.approval ? "Approved" : "Not approved" }} </b>
-            <div v-show="item.picture" @click="checkApplicationPictureClick(item.picture)" data-bs-toggle="modal"
-                data-bs-target="#checkApplicationPicture">
-                <img :src="item.picture" style="max-height:60px;">
-            </div>
-
-            <button class="btn btn-success" @click="onApplicationEditClick(item)" data-bs-toggle="modal"
-                data-bs-target="#editApplicationModal">
-                <i class="bi bi-pencil"></i>
-            </button>
-            <button class="btn btn-danger" @click="onRemoveClick(item)">
-                <i class="bi bi-x"></i>
-            </button>
-        </div>
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Имя на турнире</th>
+                    <th scope="col">Пользователь</th>
+                    <th scope="col">Команда</th>
+                    <th scope="col">Турнир</th>
+                    <th scope="col">Одобрение</th>
+                    <th scope="col">Изображение</th>
+                    <th scope="col">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="item in applicationsFiltered" :key="item.id">
+                    <th scope="row">{{ item.id }}</th>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.user_instance?.username}}</td>
+                    <td>
+                        {{ item.team_name }}
+                        <span v-if="item.place" class="text-muted">({{ item.place }})</span>
+                    </td>
+                    <td>{{ item.tournament_instance?.name }}</td>
+                    <td>
+                        <span :class="item.approval ? 'text-success fw-bold' : 'text-danger fw-bold'">
+                            {{ item.approval ? "Approved" : "Not approved" }}
+                        </span>
+                    </td>
+                    <td>
+                        <img v-if="item.picture" :src="item.picture" style="max-height: 50px; cursor: pointer;"
+                            @click="checkApplicationPictureClick(item.picture)" data-bs-toggle="modal"
+                            data-bs-target="#checkApplicationPicture" alt="">
+                        <span v-else>—</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-success btn-sm me-1" @click="onApplicationEditClick(item)"
+                            data-bs-toggle="modal" data-bs-target="#editApplicationModal">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" @click="onRemoveClick(item)">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr v-if="applicationsFiltered.length == 0">
+                    <td colspan="8" class="text-center text-muted">Ничего не найдено</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
 
@@ -278,14 +305,14 @@ onBeforeMount(async () => {
                             </div>
                         </div>
 
-                        <div v-if="userRole==1" class="col-auto">
+                        <div v-if="userRole == 1" class="col-auto">
                             <div class="form-check">
                                 <input type="checkbox" class="form-check-input" v-model="applicationToEdit.approval">
                                 <label class="form-check-label" for="exampleCheck1">Одобрение</label>
                             </div>
                         </div>
                         <!--SELECT-->
-                        <div v-if="userRole==1" class="col-auto">
+                        <div v-if="userRole == 1" class="col-auto">
                             <div class="form-floating">
                                 <select name="" id="" class="form-select" v-model="applicationToEdit.user" required>
                                     <option :value="t.id" v-for="t in users">{{ t.username }}</option>
@@ -314,16 +341,20 @@ onBeforeMount(async () => {
 
     <nav aria-label="Page navigation example">
         <ul class="pagination justify-content-center">
-            <li class="page-item" :class="{disabled: page<=0}">
-                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page-=1" >Previous</a>
+            <li class="page-item" :class="{ disabled: page <= 0 }">
+                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page -= 1">Previous</a>
             </li>
-            <li @click="page=page-1" class="page-item" v-if="page-1>=0"><a class="page-link" href="#">{{ page }}</a></li>
-            <li class="page-item active"><span class="page-link">{{ page+1 }}</span></li>
-            <li @click="page=page+1" class="page-item" v-if="page+1<pagesCount"><a class="page-link" href="#">{{ page + 2}}</a></li>
-            <li @click="page=page+2" class="page-item" v-if="page+2<pagesCount"><a class="page-link" href="#">{{ page + 3 }}</a></li>
-            <li @click="page=page+3" class="page-item" v-if="page+3<pagesCount"><a class="page-link" href="#">{{ page + 4 }}</a></li>
-            <li class="page-item" :class="{ disabled: page >= pagesCount-1 }">
-                <a class="page-link" href="#" @click="page+=1" >Next</a>
+            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page }}</a>
+            </li>
+            <li class="page-item active"><span class="page-link">{{ page + 1 }}</span></li>
+            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">{{ page +
+                    2}}</a></li>
+            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">{{ page +
+                    3 }}</a></li>
+            <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">{{ page +
+                    4 }}</a></li>
+            <li class="page-item" :class="{ disabled: page >= pagesCount - 1 }">
+                <a class="page-link" href="#" @click="page += 1">Next</a>
             </li>
         </ul>
     </nav>

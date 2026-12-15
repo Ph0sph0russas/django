@@ -14,7 +14,7 @@ const tournamentsFiltered = computed(() => {
 const pagesCount = computed(() => {
     return Math.ceil(tournaments.value.length / pageItemsCount.value)
 })
-const stats=ref()
+const stats = ref()
 
 
 const tournamentToEdit = ref({})
@@ -36,8 +36,7 @@ const tournamentAddImageUrlArray = ref([])
 const tournamentAddImageUrl = ref()
 
 
-async function fetchStats()
-{
+async function fetchStats() {
     const r = await axios.get("/api/tournaments/stats");
     stats.value = r.data
 }
@@ -174,17 +173,17 @@ async function onTournamentUpdate() {
     await fetchTournaments()
 }
 onBeforeMount(async () => {
-    fetchTournaments();
     fetchStats();
+    fetchTournaments();
 })
 
 </script>
 
 <template>
     <a href="/api/tournaments/generate-excel/">Скачать excel</a>
-    <div>Всего турниров: {{ stats.count }}</div>
-    <div>Минимальное зафиксированное ограничение g_силы: {{ stats.min }}</div>
-    <div>Минимальное зафиксированное ограничение g_силы: {{ stats.max }}</div>
+    <div>Всего турниров: {{ stats?.count }}</div>
+    <div>Минимальное зафиксированное ограничение g_силы: {{ stats?.min }}</div>
+    <div>Максимальное зафиксированное ограничение g_силы: {{ stats?.max }}</div>
     <div class="p-2">
         <form @submit.prevent.stop="onTournamentAdd">
             <div class="row">
@@ -247,22 +246,49 @@ onBeforeMount(async () => {
         </form>
     </div>
     <div>
-        <div v-for="item in tournamentsFiltered" class="tournament-item">
-            <b>{{ item.name }}</b>
-
-            <div v-show="item.preview" @click="checkTournamentPictureClick(item.preview, item)" data-bs-toggle="modal"
-                data-bs-target="#checkTournamentPicture">
-                <img :src="item.preview" style="max-height:60px;">
-            </div>
-
-            <button class="btn btn-success" @click="onTournamentEditClick(item)" data-bs-toggle="modal"
-                data-bs-target="#editTournamentModal">
-                <i class="bi bi-pencil"></i>
-            </button>
-            <button class="btn btn-danger" @click="onRemoveClick(item)">
-                <i class="bi bi-x"></i>
-            </button>
-        </div>
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Название</th>
+                    <th scope="col">Дата начала</th>
+                    <th scope="col">Дата окончания</th>
+                    <th scope="col">Стадий</th>
+                    <th scope="col">Приз</th>
+                    <th scope="col">Ограничение силы</th>
+                    <th scope="col">Правила</th>
+                    <th scope="col">Превью</th>
+                    <th scope="col">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="item in tournamentsFiltered" :key="item.id">
+                    <th scope="row">{{ item.id }}</th>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.start_date }}</td>
+                    <td>{{ item.end_date }}</td>
+                    <td>{{ item.stages_count }}</td>
+                    <td>{{ item.prize }}</td>
+                    <td>{{ item.g_power_limit }}</td>
+                    <td>{{ item.rules }}</td>
+                    <td>
+                        <img v-if="item.preview" :src="item.preview" style="max-height: 50px; cursor: pointer;"
+                            @click="checkTournamentPictureClick(item.preview, item)" data-bs-toggle="modal"
+                            data-bs-target="#checkTournamentPicture" alt="">
+                        <span v-else>—</span>
+                    </td>
+                    <td>
+                        <button class="btn btn-success btn-sm me-1" @click="onTournamentEditClick(item)"
+                            data-bs-toggle="modal" data-bs-target="#editTournamentModal">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm" @click="onRemoveClick(item)">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
 
@@ -379,16 +405,20 @@ onBeforeMount(async () => {
 
     <nav aria-label="Page navigation example">
         <ul class="pagination justify-content-center">
-            <li class="page-item" :class="{disabled: page<=0}">
-                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page-=1" >Previous</a>
+            <li class="page-item" :class="{ disabled: page <= 0 }">
+                <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page -= 1">Previous</a>
             </li>
-            <li @click="page=page-1" class="page-item" v-if="page-1>=0"><a class="page-link" href="#">{{ page }}</a></li>
-            <li class="page-item active"><span class="page-link">{{ page+1 }}</span></li>
-            <li @click="page=page+1" class="page-item" v-if="page+1<pagesCount"><a class="page-link" href="#">{{ page + 2}}</a></li>
-            <li @click="page=page+2" class="page-item" v-if="page+2<pagesCount"><a class="page-link" href="#">{{ page + 3 }}</a></li>
-            <li @click="page=page+3" class="page-item" v-if="page+3<pagesCount"><a class="page-link" href="#">{{ page + 4 }}</a></li>
-            <li class="page-item" :class="{ disabled: page >= pagesCount-1 }">
-                <a class="page-link" href="#" @click="page+=1" >Next</a>
+            <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page }}</a>
+            </li>
+            <li class="page-item active"><span class="page-link">{{ page + 1 }}</span></li>
+            <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">
+                {{ page + 2 }}</a></li>
+            <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">
+                {{ page + 3 }}</a></li>
+            <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">
+                {{ page + 4 }}</a></li>
+            <li class="page-item" :class="{ disabled: page >= pagesCount - 1 }">
+                <a class="page-link" href="#" @click="page += 1">Next</a>
             </li>
         </ul>
     </nav>
