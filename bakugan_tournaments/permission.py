@@ -13,6 +13,7 @@ class TotpRequired(BasePermission):
             return False
         if request.method=='POST':
             return True
+        
         totp_timeout=request.session.get('totp_timeout')
         if not totp_timeout:
             return False

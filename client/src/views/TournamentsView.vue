@@ -10,7 +10,8 @@ const {
     isAuth,
 } = storeToRefs(profileStore)
 
-const tournaments = ref([])
+
+
 const page = ref(0)
 const pageItemsCount = ref(5)
 const tournamentsFiltered = computed(() => {
@@ -21,12 +22,15 @@ const tournamentsFiltered = computed(() => {
 const pagesCount = computed(() => {
     return Math.ceil(tournaments.value.length / pageItemsCount.value)
 })
+
 const stats = ref()
 const filters = ref({
     name: '', prize: '', rules: '',
     stages_count: '', g_power_limit: '',
     start_date: '', end_date: ''
 });
+
+const tournaments = ref([])
 
 const tournamentToEdit = ref({})
 const tournamentEditImageUrl = ref()
@@ -51,12 +55,14 @@ async function fetchStats() {
     const r = await axios.get("/api/tournaments/stats");
     stats.value = r.data
 }
+
 async function fetchTournaments() {
     const r = await axios.get("/api/tournaments/", {
         params:{...filters.value}
     });
     tournaments.value = r.data
 }
+
 async function checkTournamentPictureClick(picture, tournament) {
     tournamentImageUrlCheck.value = picture ? picture : null;
     tournamentImagesUrlsCheck.value = []
@@ -128,11 +134,13 @@ async function onRemoveClick(tournament) {
     await fetchTournaments()
     await fetchStats()
 }
+
 async function onTournamentEditClick(tournament) {
     tournamentToEdit.value = { ...tournament }
 
     tournamentEditImageUrl.value = tournament.preview ? tournament.preview : null
 }
+
 function onTournamentEditDismiss() {
     tournamentEditImageUrl.value = null;
     tournamentEditImageUrlArray.value = []
@@ -140,6 +148,7 @@ function onTournamentEditDismiss() {
     tournamentEditPictureRef.value.value = null
 
 }
+
 async function onTournamentUpdate() {
 
 

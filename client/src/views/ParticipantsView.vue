@@ -21,10 +21,12 @@ const filters = ref({
     team_name: '',
     win_or_lose: ''
 });
+
 const applications = ref([])
 const games = ref([])
 const tournaments=ref([])
 const participants = ref([])
+
 const page = ref(0)
 const pageItemsCount = ref(5)
 const pagesCount = computed(() => {
@@ -44,20 +46,24 @@ async function fetchStats() {
     const r = await axios.get("/api/participants/stats");
     stats.value = r.data
 }
+
 async function fetchParticipant() {
     const r = await axios.get("/api/participants/", {
         params: {...filters.value}
     });
     participants.value = r.data
 }
+
 async function fetchTournaments(){
     const r = await axios.get("/api/tournaments/")
     tournaments.value = r.data
 }
+
 async function fetchGames() {
     const r = await axios.get("/api/games/")
     games.value = r.data
 }
+
 async function fetchApplications() {
     const r = await axios.get("/api/applications/")
     console.log(r.data)
@@ -82,9 +88,11 @@ async function onRemoveClick(participant) {
     await fetchParticipant()
     await fetchStats()
 }
+
 async function onParticipantEditClick(participant) {
     participantToEdit.value = { ...participant }
 }
+
 
 async function onParticipantUpdate() {
     await axios.put(`/api/participants/${participantToEdit.value.id}/`, {
@@ -214,7 +222,7 @@ onBeforeMount(async () => {
                     <th scope="col">Пользователь</th>
                     <th scope="col">Команда</th>
                     <th scope="col">Результат</th>
-                    <th scope="col">Действия</th>
+                    <th scope="col" v-if="userRole == 1">Действия</th>
                 </tr>
             </thead>
             <tbody>
@@ -230,7 +238,7 @@ onBeforeMount(async () => {
                             {{ item.win_or_lose ? "Win" : "Lose" }}
                         </span>
                     </td>
-                    <td>
+                    <td v-if="userRole == 1">
                         <button class="btn btn-success btn-sm me-1" @click="onParticipantEditClick(item)"
                             data-bs-toggle="modal" data-bs-target="#editParticipantModal">
                             <i class="bi bi-pencil"></i>

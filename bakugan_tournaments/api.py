@@ -28,10 +28,10 @@ class TournamentViewset(
     mixins.ListModelMixin, 
     GenericViewSet
 ):
-
     permission_classes=[TotpRequired]
     queryset= Tournament.objects.all()
     serializer_class=TournamentSerializer
+
     def get_queryset(self):
         qs = super().get_queryset()
         params = self.request.query_params
@@ -50,6 +50,7 @@ class TournamentViewset(
         if params.get('end_date'):
             qs = qs.filter(end_date=params['end_date'])
         return qs
+    
     @action(methods=['GET'], detail=False, url_path='generate-excel')
     def generate_excel(self, request, *args, **kwargs):
         wb = Workbook()
@@ -75,11 +76,13 @@ class TournamentViewset(
             filename=f"Выгрузка.xlsx"
         )
         return response
+    
     class StatsSerializer(serializers.Serializer):
         count=serializers.IntegerField()
         avg=serializers.FloatField()
         max=serializers.IntegerField()
         min=serializers.IntegerField()
+    
     @action(detail=False, methods=["GET"], url_path="stats")
     def get_stats(self, request, *args, **kwargs):
         stats=Tournament.objects.aggregate(
@@ -91,7 +94,7 @@ class TournamentViewset(
         serializer=self.StatsSerializer(instance=stats)
         return Response(serializer.data)
 
-    
+
 class TournamentPictureViewset(
     mixins.RetrieveModelMixin, 
     mixins.DestroyModelMixin, 
@@ -108,8 +111,8 @@ class TournamentPictureViewset(
         if tournament_id is not None:
             queryset = queryset.filter(tournament_id=tournament_id)
         return queryset
-    
 
+    
 class GameViewset(
     mixins.RetrieveModelMixin, 
     mixins.DestroyModelMixin, 
@@ -137,6 +140,7 @@ class GameViewset(
         if params.get('status'):
             qs = qs.filter(status__icontains=params['status'])
         return qs
+    
     class StatsSerializer(serializers.Serializer):
         count=serializers.IntegerField()
         ended = serializers.IntegerField()
@@ -144,6 +148,7 @@ class GameViewset(
         started = serializers.IntegerField()
         canceled = serializers.IntegerField()
         uniquePlaces=serializers.IntegerField()
+    
     @action(detail=False, methods=["GET"], url_path="stats")
     def get_stats(self, request, *args, **kwargs):
             stats=Game.objects.aggregate(
@@ -193,10 +198,12 @@ class ParticipantsViewset(
                 qs = qs.filter(win_or_lose=(params['win_or_lose'].lower() == 'true'))
     
             return qs
+    
     class StatsSerializer(serializers.Serializer):
         count=serializers.IntegerField()
         winned=serializers.IntegerField()
         losed=serializers.IntegerField()
+    
     @action(detail=False, methods=["GET"], url_path="stats")
     def get_stats(self, request, *args, **kwargs):
             stats=Participants_in_game.objects.aggregate(
@@ -206,6 +213,7 @@ class ParticipantsViewset(
             )
             serializer=self.StatsSerializer(instance=stats)
             return Response(serializer.data)    
+
 
 class ApplicationViewset(
     mixins.RetrieveModelMixin,
@@ -236,10 +244,12 @@ class ApplicationViewset(
         if params.get('approval') in ('true', 'false'):
             qs = qs.filter(approval=(params['approval'] == 'true'))
         return qs
+    
     class StatsSerializer(serializers.Serializer):
         count=serializers.IntegerField()
         approved=serializers.IntegerField()
         notApproved=serializers.IntegerField()
+    
     @action(detail=False, methods=["GET"], url_path="stats")
     def get_stats(self, request, *args, **kwargs):
             stats=Application.objects.aggregate(
@@ -264,7 +274,6 @@ class ProfileViewset(mixins.RetrieveModelMixin,
     mixins.ListModelMixin,
     GenericViewSet
 ):
-    
     queryset=User.objects.all()
     serializer_class=ProfileSerializer
 
@@ -283,7 +292,6 @@ class ProfileViewset(mixins.RetrieveModelMixin,
 
         
         return Response(data=data)
-
 
     @action(detail=False, url_path="refresh-totp", methods=['POST'])
     def refresh_totp(self, request, *args, **kwargs):
@@ -314,10 +322,6 @@ class ProfileViewset(mixins.RetrieveModelMixin,
         request.session["totp_activated"]=False
         return Response({'status': 'restricted'}, 403)
     
-
-
-
-
     @action(detail=False, url_path="logout", methods=['POST'])
     def logout(self, request, *args, **kwargs):
         django_logout(self.request)

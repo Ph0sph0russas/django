@@ -14,7 +14,6 @@ class Profile(models.Model):
     totp_key=models.TextField("TOTP ключ", null=True, blank=True)
     def __str__(self):
         return self.user.username if self.user else f"Profile {self.id}"
-
 @receiver(post_save, sender=User)
 def on_user_create(sender, instance, created, *args, **kwargs):
     if created:
@@ -33,10 +32,13 @@ class Tournament(models.Model):
     
     def __str__(self) -> str:
         return self.name
+
+
 class Tournament_picture(models.Model):
     picture=models.ImageField("Фотография", null=True, upload_to="tournaments")
     tournament=models.ForeignKey("tournament", on_delete=models.CASCADE, null=True)
-    
+
+
 class Game(models.Model):
     tournament=models.ForeignKey("tournament", on_delete=models.CASCADE, null=True)
     place = models.TextField("Место проведения")

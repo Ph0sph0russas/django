@@ -2,8 +2,6 @@
 import useProfileStore from '@/stores/profileStore';
 import { storeToRefs } from 'pinia';
 
-
-
 const profileStore = useProfileStore()
 const {
     isAuth,
@@ -19,7 +17,7 @@ async function onLogoutButtonClick(){
 <template>
     <div class="container">
         <nav class="navbar navbar-expand-lg navbar-light bg-light">
-            <a class="navbar-brand" href="#">Navbar</a>
+            <a class="navbar-brand" href="#">Турниры Бакуган</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown"
                 aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -27,10 +25,7 @@ async function onLogoutButtonClick(){
             <div class="collapse navbar-collapse justify-content-between" id="navbarNavDropdown">
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <router-link class="nav-link" to="/">Home</router-link>
-                    </li>
-                    <li class="nav-item">
-                        <router-link class="nav-link" to="/tournaments">Турниры</router-link>
+                        <router-link class="nav-link" to="/">Турниры</router-link>
                     </li>
                     <li class="nav-item">
                         <router-link class="nav-link" to="/games">Игры</router-link>

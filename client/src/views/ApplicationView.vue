@@ -36,8 +36,8 @@ const applicationsFiltered = computed(() => {
     );
 })
 const applicationToAdd = ref({})
-const applicationToEdit = ref({})
 
+const applicationToEdit = ref({})
 const applicationEditImageUrl = ref()
 const applicationEditPictureRef = ref()
 
@@ -51,22 +51,24 @@ async function fetchStats() {
     const r = await axios.get("/api/applications/stats");
     stats.value = r.data
 }
+
 async function fetchApplications() {
     const r = await axios.get("/api/applications/", {
         params: { ...filters.value }
     })
     applications.value = r.data
 }
+
 async function fetchTournaments() {
     const r = await axios.get("/api/tournaments/");
     tournaments.value = r.data
 }
+
 async function fetchUsers() {
     const r = await axios.get("/api/users/")
     console.log(r.data)
     users.value = r.data
 }
-
 
 async function onApplicationAdd() {
     const formData = new FormData()
@@ -109,6 +111,7 @@ async function applicationsAddPictureChange() {
 async function applicationsEditPictureChange() {
     applicationEditImageUrl.value = URL.createObjectURL(applicationEditPictureRef.value.files[0])
 }
+
 async function checkApplicationPictureClick(picture) {
     applicationImageUrlCheck.value = picture ? picture : null;
 }
@@ -165,8 +168,6 @@ onBeforeMount(async () => {
 </script>
 
 <template>
-
-
     <div>Всего заявок: {{ stats?.count }}</div>
     <div>Одобренных заявок: {{ stats?.approved }}</div>
     <div>Неодобренных заявок: {{ stats?.notApproved }}</div>
@@ -235,7 +236,7 @@ onBeforeMount(async () => {
                     <label>Имя на турнире</label>
                 </div>
             </div>
-            <div class="col-auto">
+            <div class="col-auto" v-if="userRole == 1">
                 <div class="form-floating">
                     <input type="text" class="form-control" v-model="filters.username">
                     <label>Пользователь</label>
@@ -354,7 +355,7 @@ onBeforeMount(async () => {
                             </div>
                         </div>
 
-                        <div class="col-auto">
+                        <div class="col-auto" v-if="userRole == 1">
                             <div class="form-floating">
                                 <input type="text" class="form-control" v-model="applicationToEdit.team_name" required>
                                 <label for="floatingInput">Название команды</label>
@@ -362,7 +363,7 @@ onBeforeMount(async () => {
                         </div>
 
                         <!--SELECT-->
-                        <div class="col-auto">
+                        <div class="col-auto" v-if="userRole == 1">
                             <div class="form-floating">
                                 <select name="" id="" class="form-select" v-model="applicationToEdit.tournament"
                                     required>
@@ -412,18 +413,18 @@ onBeforeMount(async () => {
                 <a class="page-link" href="#" tabindex="-1" aria-disabled="true" @click="page -= 1">Previous</a>
             </li>
             <li @click="page = page - 1" class="page-item" v-if="page - 1 >= 0"><a class="page-link" href="#">{{ page
-                    }}</a>
+            }}</a>
             </li>
             <li class="page-item active"><span class="page-link">{{ page + 1 }}</span></li>
             <li @click="page = page + 1" class="page-item" v-if="page + 1 < pagesCount"><a class="page-link" href="#">{{
                 page +
-                    2}}</a></li>
+                2 }}</a></li>
             <li @click="page = page + 2" class="page-item" v-if="page + 2 < pagesCount"><a class="page-link" href="#">{{
                 page +
-                    3 }}</a></li>
+                3 }}</a></li>
             <li @click="page = page + 3" class="page-item" v-if="page + 3 < pagesCount"><a class="page-link" href="#">{{
                 page +
-                    4 }}</a></li>
+                4 }}</a></li>
             <li class="page-item" :class="{ disabled: page >= pagesCount - 1 }">
                 <a class="page-link" href="#" @click="page += 1">Next</a>
             </li>

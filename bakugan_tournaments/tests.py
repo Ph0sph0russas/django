@@ -10,6 +10,8 @@ from model_bakery import baker
 class Test(TestCase):
     def test_list(self):
         self.assertEqual(1, 1)
+
+
 class TournamentsViewsetTest(TestCase):
     def setUp(self):
         self.client=APIClient()
@@ -38,6 +40,7 @@ class TournamentsViewsetTest(TestCase):
         assert tournament.rules == data[0]['rules']
         assert tournament.prize == data[0]['prize']
         assert len(data) == 1
+
     def test_create_tournament(self):
         r = self.client.post("/api/tournaments/", {
             "name": "Февральский 2024",
@@ -63,6 +66,7 @@ class TournamentsViewsetTest(TestCase):
         assert new_tournament.g_power_limit == 670
         assert new_tournament.rules == 'Японские без доклада'
         assert new_tournament.prize == '700 rub'
+
     def test_delete_tournament(self):
             tournaments = baker.make("bakugan_tournaments.Tournament", 10)
             r = self.client.get('/api/tournaments/')
@@ -77,6 +81,7 @@ class TournamentsViewsetTest(TestCase):
             assert len(data) == 9
         
             assert tournament_id_to_delete not in [i['id'] for i in data]
+
     def test_update_tournament(self):
         tournaments=baker.make("bakugan_tournaments.Tournament", 10)
         tournament: Tournament = tournaments[2]
@@ -123,8 +128,6 @@ class TournamentsViewsetTest(TestCase):
         assert data['prize'] == tournament.prize
     
 
-        
-    
 class GameViewsetTest(TestCase):
     def setUp(self):
             self.client=APIClient()
@@ -139,7 +142,6 @@ class GameViewsetTest(TestCase):
             g_power_limit=650,
             rules="Европейские с докладом",
         )
-
        
         game = Game.objects.create(
             place="ТЦ Курумель",
@@ -150,7 +152,6 @@ class GameViewsetTest(TestCase):
             tournament=tournament  
         )
 
-        
         r = self.client.get('/api/games/')
         data = r.json()
         print(data)
@@ -188,6 +189,7 @@ class GameViewsetTest(TestCase):
         assert new_game.stage==1
         assert new_game.status == 'Завершена'
         assert new_game.tournament== trnmnt
+
     def test_delete_game(self):
         games = baker.make("bakugan_tournaments.Game", 10)
         r = self.client.get('/api/games/')
@@ -202,54 +204,53 @@ class GameViewsetTest(TestCase):
         assert len(data) == 9
     
         assert game_id_to_delete not in [i['id'] for i in data]
+
     def test_update_game(self):
-            games=baker.make("bakugan_tournaments.Game", 10)
-            game: Game = games[2]
-    
-            r=self.client.get(f'/api/games/{game.id}/')
-            data = r.json()
-            assert data['place'] == game.place
-            assert data['start_date'] ==str(game.start_date)
-            assert data['end_date'] == str(game.end_date)
-            assert data['stage'] == game.stage
-            assert data['status'] == game.status
-    
-            r = self.client.put(f'/api/games/{game.id}/', {
-                 "place":"ТЦ Курумель",
-                 "start_date": '2026-09-23',
-                 "end_date": '2026-09-23',
-                 "stage": 1,
-                 "status": "Завершена"
-            })
-            assert r.status_code == 200
-    
-            r=self.client.get(f'/api/games/{game.id}/')
-            data = r.json()
-            assert data['place'] == "ТЦ Курумель"
-            assert data['start_date'] =='2026-09-23'
-            assert data['end_date'] == '2026-09-23'
-            assert data['stage'] == 1
-            assert data['status'] == "Завершена"
-    
-    
-            game.refresh_from_db()
-            assert data['place'] == game.place
-            assert data['start_date'] ==str(game.start_date)
-            assert data['end_date'] == str(game.end_date)
-            assert data['stage'] == game.stage
-            assert data['status'] == game.status
+        games=baker.make("bakugan_tournaments.Game", 10)
+        game: Game = games[2]
+
+        r=self.client.get(f'/api/games/{game.id}/')
+        data = r.json()
+        assert data['place'] == game.place
+        assert data['start_date'] ==str(game.start_date)
+        assert data['end_date'] == str(game.end_date)
+        assert data['stage'] == game.stage
+        assert data['status'] == game.status
+
+        r = self.client.put(f'/api/games/{game.id}/', {
+                "place":"ТЦ Курумель",
+                "start_date": '2026-09-23',
+                "end_date": '2026-09-23',
+                "stage": 1,
+                "status": "Завершена"
+        })
+        assert r.status_code == 200
+
+        r=self.client.get(f'/api/games/{game.id}/')
+        data = r.json()
+        assert data['place'] == "ТЦ Курумель"
+        assert data['start_date'] =='2026-09-23'
+        assert data['end_date'] == '2026-09-23'
+        assert data['stage'] == 1
+        assert data['status'] == "Завершена"
+
+
+        game.refresh_from_db()
+        assert data['place'] == game.place
+        assert data['start_date'] ==str(game.start_date)
+        assert data['end_date'] == str(game.end_date)
+        assert data['stage'] == game.stage
+        assert data['status'] == game.status
          
 class ParticipantsViewsetTest(TestCase): 
     def setUp(self):
             self.client=APIClient()
     def test_get_list(self):
-        
         user = User.objects.create_user(
             username="user_test",
             password="123"
         )
 
-       
         tournament = Tournament.objects.create(
             name="Октябрьский 2026",
             start_date="2026-09-23",
@@ -260,7 +261,6 @@ class ParticipantsViewsetTest(TestCase):
             rules="Европейские с докладом",
         )
 
-        
         game = Game.objects.create(
             place="ТЦ Курумель",
             start_date="2026-09-23",
@@ -270,7 +270,6 @@ class ParticipantsViewsetTest(TestCase):
             tournament=tournament
         )
 
-        
         participant = Participants_in_game.objects.create(
             team_name="Иркутские",
             win_or_lose=1,  
@@ -278,17 +277,16 @@ class ParticipantsViewsetTest(TestCase):
             user=user
         )
         
-       
         r = self.client.get('/api/participants/')
         data = r.json()
       
-
         assert participant.id == data[0]['id']
         assert participant.team_name == data[0]['team_name']
         assert participant.win_or_lose == data[0]['win_or_lose']
         assert participant.game.id == data[0]['game']
         assert participant.user.id == data[0]['user']
         assert len(data) == 1
+
     def test_create_participant(self):
         trnmnt = baker.make("bakugan_tournaments.Tournament")
         game = baker.make("bakugan_tournaments.Game", tournament=trnmnt)
@@ -310,6 +308,7 @@ class ParticipantsViewsetTest(TestCase):
         assert new_participant.win_or_lose == 1
         assert new_participant.game == game
         assert new_participant.user == user
+
     def test_delete_participant(self):
         participants = baker.make("bakugan_tournaments.Participants_in_game", 10)
         r = self.client.get('/api/participants/')
@@ -326,6 +325,7 @@ class ParticipantsViewsetTest(TestCase):
         assert len(data) == 9
 
         assert participant_id_to_delete not in [i['id'] for i in data]
+    
     def test_update_participant(self):
         participants=baker.make("bakugan_tournaments.Participants_in_game", 10)
         participant: Participants_in_game = participants[2]
@@ -346,10 +346,10 @@ class ParticipantsViewsetTest(TestCase):
         assert data['team_name'] == "Барбарики"
         assert data['win_or_lose'] ==True
     
-    
         participant.refresh_from_db()
         assert data['team_name'] == participant.team_name
         assert data['win_or_lose'] ==participant.win_or_lose
+
 class ApplicationViewsetTest(TestCase):
     def setUp(self):
             self.client=APIClient()
@@ -360,7 +360,6 @@ class ApplicationViewsetTest(TestCase):
             password="123"
         )
 
-        
         tournament = Tournament.objects.create(
             name="Октябрьский 2026",
             start_date="2026-09-23",
@@ -371,7 +370,6 @@ class ApplicationViewsetTest(TestCase):
             rules="Европейские с докладом",
         )
 
-        
         application = Application.objects.create(
             name="Ph0sph0rus",
             approval=True,          
@@ -379,18 +377,17 @@ class ApplicationViewsetTest(TestCase):
             user=user
         )
 
-       
         r = self.client.get('/api/applications/')
         data = r.json()
         print(data)
 
-       
         assert application.id == data[0]['id']
         assert application.name == data[0]['name']
         assert application.approval == data[0]['approval']
         assert application.tournament.id == data[0]['tournament']
         assert application.user.id == data[0]['user']
         assert len(data) == 1
+
     def test_create_application(self):
         user = baker.make("auth.User")
         trnmnt=baker.make("bakugan_tournaments.Tournament")
@@ -403,15 +400,14 @@ class ApplicationViewsetTest(TestCase):
         })
         new_application_id = r.json()['id']
         applications=Application.objects.all()
-
         assert len(applications)==1
 
         new_application = Application.objects.filter(id=new_application_id).first()
-
         assert new_application.name == 'Ph0sph0rus'
         assert new_application.approval==1
         assert new_application.tournament==trnmnt
         assert new_application.user == user
+
     def test_delete_application(self):
         applications = baker.make("bakugan_tournaments.Application", 10)
         r = self.client.get('/api/applications/')
@@ -428,6 +424,7 @@ class ApplicationViewsetTest(TestCase):
         assert len(data) == 9
 
         assert application_id_to_delete not in [i['id'] for i in data]
+
     def test_update_application(self):
         applications=baker.make("bakugan_tournaments.Application", 10)
         application: Application = applications[2]

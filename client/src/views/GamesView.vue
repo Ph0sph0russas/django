@@ -11,7 +11,6 @@ const {
 } = storeToRefs(profileStore)
 
 
-
 const stats = ref()
 const filters = ref({
     tournament: '',
@@ -21,8 +20,10 @@ const filters = ref({
     stage: '',
     status: ''
 });
+
 const tournaments = ref([])
 const games = ref([])
+
 const page = ref(0)
 const pageItemsCount = ref(5)
 const pagesCount = computed(() => {
@@ -33,9 +34,9 @@ const gamesFiltered = computed(() => {
         (page.value + 1) * pageItemsCount.value
     );
 })
+
 const gameToAdd = ref({})
 const gameToEdit = ref({})
-
 
 
 async function fetchStats() {
@@ -49,11 +50,11 @@ async function fetchGames() {
     })
     games.value = r.data
 }
+
 async function fetchTournaments() {
     const r = await axios.get("/api/tournaments/");
     tournaments.value = r.data
 }
-
 
 
 async function onGameAdd() {
@@ -69,9 +70,11 @@ async function onRemoveClick(game) {
     await fetchGames()
     await fetchStats()
 }
+
 async function onGameEditClick(game) {
     gameToEdit.value = { ...game }
 }
+
 
 async function onGameUpdate() {
     await axios.put(`/api/games/${gameToEdit.value.id}/`, {

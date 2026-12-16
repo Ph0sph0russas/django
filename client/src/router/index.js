@@ -12,16 +12,12 @@ const router = createRouter({
   routes: [
     {
       path: "/",
-      component: MainPage
+      name: "TournamentView",
+      component: TournamentsView
     },
     {
       path: "/login",
       component: LoginPage
-    },
-    {
-      path: "/tournaments",
-      name: "TournamentView",
-      component: TournamentsView
     },
     {
       path: "/games",
