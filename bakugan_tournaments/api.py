@@ -317,8 +317,8 @@ class ProfileViewset(mixins.RetrieveModelMixin,
         k=pyotp.totp.TOTP(self.request.user.profile.totp_key)
         if k.verify(serializer.validated_data['key']):
             request.session["totp_activated"]=True
-            request.session['totp_timeout'] = datetime.datetime.now().timestamp() + 30
-            return Response({'status': 'ok'})
+            request.session['totp_timeout'] = datetime.datetime.now().timestamp() + 1800
+            return Response({'status': 'granted'})
         request.session["totp_activated"]=False
         return Response({'status': 'restricted'}, 403)
     

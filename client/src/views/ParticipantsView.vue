@@ -122,9 +122,9 @@ onBeforeMount(async () => {
 
 <template>
 
-    <div>Всего участников: {{ stats?.count }}</div>
-    <div>Участников, выигравших свои игры: {{ stats?.winned }}</div>
-    <div>Участников, проигравших свои игры: {{ stats?.losed }}</div>
+    <div v-if="isAuth">Всего участников: {{ stats?.count }} <br>
+    Участников, выигравших свои игры: {{ stats?.winned }} <br>
+    Участников, проигравших свои игры: {{ stats?.losed }}</div>
 
 
     <div class="p-2">

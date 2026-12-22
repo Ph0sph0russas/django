@@ -8,6 +8,7 @@ const profileStore = useProfileStore()
 const {
     userRole,
     userId,
+    isAuth
 } = storeToRefs(profileStore)
 
 const stats = ref()
@@ -168,10 +169,10 @@ onBeforeMount(async () => {
 </script>
 
 <template>
-    <div>Всего заявок: {{ stats?.count }}</div>
-    <div>Одобренных заявок: {{ stats?.approved }}</div>
-    <div>Неодобренных заявок: {{ stats?.notApproved }}</div>
-    <div class="p-2">
+    <div v-if="isAuth && userRole==1">Всего заявок: {{ stats?.count }} <br>
+    Одобренных заявок: {{ stats?.approved }} <br>
+    Неодобренных заявок: {{ stats?.notApproved }}</div>
+    <div class="p-2" v-if="isAuth">
         <form @submit.prevent.stop="onApplicationAdd">
             <div class="row">
                 <div class="col-auto">

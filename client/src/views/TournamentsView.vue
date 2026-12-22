@@ -215,10 +215,11 @@ onBeforeMount(async () => {
 </script>
 
 <template>
-    <a href="/api/tournaments/generate-excel/">Скачать excel</a>
-    <div>Всего турниров: {{ stats?.count }}</div>
-    <div>Минимальное зафиксированное ограничение g_силы: {{ stats?.min }}</div>
-    <div>Максимальное зафиксированное ограничение g_силы: {{ stats?.max }}</div>
+    <a v-if="isAuth && userRole==1" href="/api/tournaments/generate-excel/">Скачать excel</a>
+    <div v-if="isAuth">Всего турниров: {{ stats?.count }} <br>
+    Минимальное зафиксированное ограничение g_силы: {{ stats?.min }} <br>
+    Максимальное зафиксированное ограничение g_силы: {{ stats?.max }}
+    </div>
     <div class="p-2">
         <form @submit.prevent.stop="onTournamentAdd" v-if="isAuth && userRole==1">
             <div class="row">

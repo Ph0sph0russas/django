@@ -101,12 +101,12 @@ onBeforeMount(async () => {
 
 <template>
 
-    <div>Всего игр: {{ stats?.count }}</div>
-    <div>Завершённых: {{ stats?.ended }}</div>
-    <div>Не начавшихся: {{ stats?.notStarted }}</div>
-    <div>Начавшихся: {{ stats?.started }}</div>
-    <div>Прерванных: {{ stats?.canceled }}</div>
-    <div>Уникальных мест проведения: {{ stats?.uniquePlaces }}</div>
+    <div v-if="isAuth">Всего игр: {{ stats?.count }} <br>
+    Завершённых: {{ stats?.ended }} <br>
+    Не начавшихся: {{ stats?.notStarted }} <br>
+    Начавшихся: {{ stats?.started }} <br>
+    Прерванных: {{ stats?.canceled }} <br>
+    Уникальных мест проведения: {{ stats?.uniquePlaces }}</div>
 
 
     <div class="p-2">

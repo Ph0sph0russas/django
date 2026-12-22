@@ -19,4 +19,5 @@ class TotpRequired(BasePermission):
             return False
         if totp_timeout< datetime.datetime.now().timestamp():
             return False
+        
         return bool(request.user and request.session.get('totp_activated', False))

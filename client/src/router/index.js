@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import TournamentsView from '../views/TournamentsView.vue'
-import MainPage from '../views/MainPage.vue'
 import LoginPage from '../views/LogicPage.vue'
 import GamesView from '../views/GamesView.vue'
 import ParticipantsView from '../views/ParticipantsView.vue'

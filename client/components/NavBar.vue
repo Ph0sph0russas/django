@@ -6,6 +6,7 @@ const profileStore = useProfileStore()
 const {
     isAuth,
     userName,
+    userRole
 } = storeToRefs(profileStore)
 
 async function onLogoutButtonClick(){
@@ -33,19 +34,19 @@ async function onLogoutButtonClick(){
                     <li class="nav-item">
                         <router-link class="nav-link" to="/participants">Участники</router-link>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" v-if="isAuth">
                         <router-link class="nav-link" to="/applications">Заявки</router-link>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" v-if="!isAuth">
                         <router-link class="nav-link" to="/login">Вход</router-link>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" v-if="isAuth">
                         <router-link class="nav-link" to="/totp">TOTP</router-link>
                     </li>
                     
                 </ul>
                 <ul class="navbar-nav">
-                    <li class="nav-item dropdown">
+                    <li class="nav-item dropdown" v-if="isAuth && userRole==1">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown"
                             aria-expanded="false">
                             Пользователь
@@ -55,7 +56,7 @@ async function onLogoutButtonClick(){
                         </ul>
                     </li>
                     <div>
-                    Авторизован: {{ userName }}
+                        Авторизован: {{ userName }}
                     <button v-if="isAuth" class="btn btn-outline-success" @click="onLogoutButtonClick">
                         Выход
                     </button>
